@@ -95,6 +95,7 @@ tms9900_ok_for_sibcall (tree decl ATTRIBUTE_UNUSED, tree exp ATTRIBUTE_UNUSED);
 
 static bool tms9900_fixed_condition_code_regs (unsigned int *, unsigned int *);
 static bool tms9900_truly_noop_truncation (poly_uint64, poly_uint64);
+static bool tms9900_frame_pointer_required (void);
 void override_options (void);
 
 static int tms9900_dwarf_label_counter;
@@ -163,6 +164,31 @@ static int tms9900_dwarf_label_counter;
 
 #undef TARGET_TRULY_NOOP_TRUNCATION
 #define TARGET_TRULY_NOOP_TRUNCATION tms9900_truly_noop_truncation
+
+/* Force a real frame pointer (rather than addressing locals straight off
+   SP) whenever this function reserves any outgoing-argument stack space.
+   Without this, a function whose SP moves transiently around a call (our
+   "ai sp, -N ... store args ... bl ... ai sp, N" sequence for args that
+   overflow the argument registers, eg varargs) can have a local's address
+   computed via virtual-stack-vars *while* that transient -N adjustment is
+   in effect.  GCC is supposed to compensate such a reference for the
+   pending stack_pointer_delta, but for this target's non-ACCUMULATE-
+   OUTGOING-ARGS, SP-wobbles-per-call scheme, that compensation was found
+   to be silently dropped (first seen as a gcc-14 regression: sprintf(buf,
+   "%ld", _gl) passed the wrong address for buf, because the "+N" needed
+   to skip over the format string/vararg already written into that same
+   scratch area was omitted).  Keeping a stable frame pointer sidesteps
+   the whole class of bug, at the cost of 2 saved-register bytes, but only
+   for functions that actually need outgoing stack argument space -- the
+   common case of a call whose args all fit in registers is unaffected. */
+static bool
+tms9900_frame_pointer_required (void)
+{
+  return crtl->outgoing_args_size != 0;
+}
+
+#undef TARGET_FRAME_POINTER_REQUIRED
+#define TARGET_FRAME_POINTER_REQUIRED tms9900_frame_pointer_required
 
 /* The old OVERRIDE_OPTIONS target macro was removed upstream; this hook is
    its replacement.  Without it, override_options() (below) is never called,
