@@ -52,6 +52,11 @@ cd tms900-gcc
  where <target> is your desired install directory
 (/usr/local/tms9900-gcc for example)
 
+If you've run install.sh before, I recommend that you delete the `build`
+directory first, especially if you're switching between version 1 and
+version 2 -- a leftover build from a previous run can cause the new one
+to skip steps it thinks it's already done.
+
 Release Notes - current
 -----------------------
 binutils patch 2.2 (binutils version binutils-2.44)
