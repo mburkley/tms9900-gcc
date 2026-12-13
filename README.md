@@ -3,13 +3,17 @@ tms9900-gcc: TI 99 cross compiler backend for gcc
 This repo for the **gcc cross-compiler for TMS9900** was created from files posted
 by insomnia and others to atariage [here][1].  
 
-The latest version (2.x) is based on [gcc-14.2.0][8] and
+The latest major versions (2.x) are based on [gcc-14.2.0][8] and
 [binutils-2.44.1][9].
 
-Older versions (1.x) are based on [gcc-4.4.0][2] and
+Older major versions (1.x) are based on [gcc-4.4.0][2] and
 [binutils-2.19.1][3].
 
 The development blog is [here][7].
+
+This README is aimed at users of the compiler. If you're working on the
+backend itself, see [DEVLOG.md](DEVLOG.md) for implementation-level notes
+on individual fixes.
 
 There have been a number of patches posted to the gcc-for-the-ti thread and this
 repo consolidates these patches into one consistent package.
@@ -50,19 +54,7 @@ cd tms900-gcc
 
 Release Notes - current
 -----------------------
-binutils patch 1.15
-* fix: level 4 disassembler table misalignment (`idle`/`rset`/`rtwp`/`ckon`/`ckof`/`lrex` decoded one slot early)
-* fix: retain relocations in the final ELF when linking with --emit-relocs
-* fix: emit program headers for linked executables
-
-gcc patch 1.35
-* add two more tests that cover long modulo
-* sign fix for long modulo
-* fix for signed division on longs
-* added two tests that reproduced the issue
-
-binutils patch 2.2 (2.0 ported the tms9900 backend to binutils-2.44, alongside the
-existing binutils-2.19.1 support -- select via install.sh's version menu)
+binutils patch 2.2 (binutils version binutils-2.44)
 * Ported bfd, gas, ld and opcodes tms9900 support to binutils-2.44, using the
   modern `tms9900_elf32_vec` bfd target-vector naming convention
 * Fixed a long-standing binutils build-ordering bug where a fresh build could
@@ -81,8 +73,27 @@ existing binutils-2.19.1 support -- select via install.sh's version menu)
   ahead of the cartridge header, which produced a malformed cartridge for any
   program built with -O2 or -Os
 
-gcc patch 2.1 (2.0 ported the tms9900 backend to gcc-14.2.0, alongside the
-existing gcc-4.4.0 support -- select via install.sh's version menu)
+gcc patch 2.2 (gcc version gcc-14.2.0)
+* Fixed a compiler crash comparing a division result to a floating point
+  literal (eg `(double)(a/b) >= 1.0`) at `-Os` and above
+* Fixed a bug in functions taking variable arguments (eg `sprintf`) that
+  could corrupt data, at `-O1` and above
+
+binutils patch 1.15 (binutils-2.19.1)
+* fix: level 4 disassembler table misalignment (`idle`/`rset`/`rtwp`/`ckon`/`ckof`/`lrex` decoded one slot early)
+* fix: retain relocations in the final ELF when linking with --emit-relocs
+* fix: emit program headers for linked executables
+
+gcc patch 1.35 (gcc-4.4.0)
+* add two more tests that cover long modulo
+* sign fix for long modulo
+* fix for signed division on longs
+* added two tests that reproduced the issue
+
+Release Notes - historical
+--------------------------
+
+gcc patch 2.1 (gcc version gcc-14.2.0)
 * Ported the tms9900 backend to gcc-14.2.0
 * install.sh now automatically fetches GCC's GMP/MPFR/MPC/ISL build
   prerequisites, so a fresh build no longer fails with a
@@ -141,9 +152,6 @@ existing gcc-4.4.0 support -- select via install.sh's version menu)
   (`test/harness/994arom.bin`)
 * C++ support is present but not yet extensively tested; C is the
   well-exercised path
-
-Release Notes - historical
---------------------------
 
 binutils patch 1.12
 * fix: adjust level 4 parse table (#79)
