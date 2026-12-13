@@ -1,23 +1,25 @@
 tms9900-gcc: TI 99 cross compiler backend for gcc
 =================================================
-This repo for the **gcc cross-compiler for TMS9900** was created from files posted
-by insomnia and others to atariage [here][1].  
+This repo contains the **gcc cross-compiler for TMS9900**.
+It was created from files posted
+by insomnia and others to atariage [here][1].
+There had been a number of patches posted to the gcc-for-the-ti thread and this
+repo consolidates these patches into one consistent package.
+
+This README is aimed at users of the compiler. If you're working on the
+backend itself, see [DEVLOG.md](DEVLOG.md) for implementation-level notes
+on individual fixes, and [TODO.md](TODO.md) for deferred work.
 
 The latest major versions (2.x) are based on [gcc-14.2.0][8] and
-[binutils-2.44.1][9].
+[binutils-2.44][9].
 
 Older major versions (1.x) are based on [gcc-4.4.0][2] and
 [binutils-2.19.1][3].
 
 The development blog is [here][7].
 
-This README is aimed at users of the compiler. If you're working on the
-backend itself, see [DEVLOG.md](DEVLOG.md) for implementation-level notes
-on individual fixes, and [TODO.md](TODO.md) for deferred work.
-
-There have been a number of patches posted to the gcc-for-the-ti thread and this
-repo consolidates these patches into one consistent package.
-
+Repo structure
+--------------
 In order to avoid having to commit the entire codebase for gcc and binutils
 (over 200MB), this repo maintains only the differences required to enable
 tms9900 support.  This differences are much smaller.
@@ -43,13 +45,14 @@ For users that just want to use the compiler, please follow these steps to clone
 the main branch and install build tools. You will need a recent version of gcc
 installed.
 
-```git clone [git@github.com:mburkley/tms9900-gcc.git][5]
+```
+git clone git@github.com:mburkley/tms9900-gcc.git
 sudo apt install build-essential libgmp-dev libmpfr-dev
 cd tms900-gcc
 ./install.sh <target>
 ```
 
- where <target> is your desired install directory
+ where `<target>` is your desired install directory
 (/usr/local/tms9900-gcc for example)
 
 If you've run install.sh before, I recommend that you delete the `build`
@@ -320,7 +323,8 @@ The latest version of tms9900-gcc uses the following register allocations:
 * R9 - Base pointer for stack frames
 * R10 - Stack pointer
 * R11 - Function return pointer
-* R12 - Not currently used but marked as available for static chain pointer
+* R12 - CRU base address register.  Not touched by generated code, but
+  reserved for CRU instructions (see note below)
 
 The compiler will use R1-R8 and R12-R15 as general registers.  Parameters are
 passed in registers starting from R1.
@@ -351,8 +355,9 @@ Floating point types
 --------------------
 
 The following floating point types are supported:
-* float - 64-bits
-* double - 64-bits
+* double - 64-bits (1.x and 2.x)
+* float - 64-bits, same representation as double (1.x only -- not
+  currently supported in 2.x/gcc-14.2.0)
 
 By default, gcc for tms9900 will emit calls to floating point arithmetic
 functions with parameters encoded in [TI99 floating point format][4] (64-bit/8-byte radix
@@ -379,26 +384,44 @@ floating point format.  The results will be unpredictable.
 Compiler developers
 -------------------
 For users that want to add new features or bug fixes, the directory **dev**
-contains original and modified files to configure gcc for the tms9900.  Be sure
+contains original and modified files to configure gcc for the tms9900, for
+both the 1.x (**dev/gcc-4.4.0**, **dev/binutils-2.19.1**) and 2.x
+(**dev/gcc-14.2.0**, **dev/binutils-2.44**) toolchain pairs.  Be sure
 to make edits only to files in the dev directory, not the build directory, as
 build is not under version control.
 
 The dev directory contains only the files that have changed to support this
-configuration.  The directory **dev/gcc-4.4.0-orig** contains the original versions
-of any changed files or a zero-length file for any new files (e.g. tms9900.md).
-To build a development version of gcc, you will need to either untar gcc over
-**dev/gcc-4.4.0** and then do a git checkout *or* move the dev directory contents aside
-and then copy them over the untar'd gcc sources *or* reapply the patches to the
-untar'd sources.
+configuration.  The **-orig** counterpart of each dev directory (e.g.
+**dev/gcc-4.4.0-orig**) contains the original versions of any changed files, or
+a zero-length file for any new files (e.g. tms9900.md).  To build a
+development version, you will need to either untar the matching upstream
+archive over the dev directory and then do a git checkout, *or* move the dev
+directory contents aside and then copy them over the untar'd sources, *or*
+reapply the patch file to the untar'd sources.
 
-If you are adding a new file under dev/gcc-4.4.0, make sure to touch a copy of the same
-file in dev/gcc-4.4.0-orig and add both to git.  You will need to use **git -f
-add** since the **dev** directory is ignored by default to avoid listing all
-source files in gcc.
+If you are adding a new file under one of the dev directories, make sure to
+touch a copy of the same file in its **-orig** counterpart and add both to
+git.  You will need to use **git -f add** since the **dev** directory is
+ignored by default to avoid listing all source files in gcc/binutils.
 
 Once you have finished your changes, commit the changed files (not the entire
-source tree) in dev/gcc-4.4.0 and recreate the patch files from within the build
-directory using the command **./mkpatches.sh**:
+source tree) under the relevant dev directory and regenerate that patch file.
+From the repo root (not the build directory):
+
+```
+cd dev
+diff -ru gcc-14.2.0-orig gcc-14.2.0 | grep -v "Only in gcc-14.2.0" > ../gcc-14.2.0-tms9900-<ver>.patch
+cd ..
+```
+
+(substitute `binutils-2.44`/`binutils-2.19.1`/`gcc-4.4.0` for whichever
+toolchain you changed, and `<ver>` for the new patch version).  There is also
+a **./mkpatches.sh** script that regenerates both the gcc and binutils patch
+files for a version pair in one go (`./mkpatches.sh <gcc-dir> <gcc-ver>
+<binutils-dir> <binutils-ver>`, run from the repo root) -- note that it
+touches both patches and bumps gcc's DATESTAMP/REVISION even if you only
+changed one side, so prefer the manual `diff -ru` above if you only want to
+regenerate a single patch file.
 
 Open issues
 -----------
@@ -412,5 +435,5 @@ Open issues are tracked [here][6]
 [5]: git@github.com:mburkley/tms9900-gcc.git
 [6]: https://github.com/mburkley/tms9900-gcc/issues
 [7]: https://tms9900-gcc.blogspot.com/2023/12/scope-gcc-versions-one-aspect-of.html
-[8]: https://ftp.gnu.org/gnu/binutils/binutils-2.44.1.tar.bz2
-[9]: https://ftp.gnu.org/gnu/gcc/gcc-14.2.0/gcc-14.2.0.tar.gz
+[8]: https://ftp.gnu.org/gnu/gcc/gcc-14.2.0/gcc-14.2.0.tar.gz
+[9]: https://ftp.gnu.org/gnu/binutils/binutils-2.44.tar.bz2
