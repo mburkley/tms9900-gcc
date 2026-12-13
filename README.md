@@ -13,7 +13,7 @@ The development blog is [here][7].
 
 This README is aimed at users of the compiler. If you're working on the
 backend itself, see [DEVLOG.md](DEVLOG.md) for implementation-level notes
-on individual fixes.
+on individual fixes, and [TODO.md](TODO.md) for deferred work.
 
 There have been a number of patches posted to the gcc-for-the-ti thread and this
 repo consolidates these patches into one consistent package.

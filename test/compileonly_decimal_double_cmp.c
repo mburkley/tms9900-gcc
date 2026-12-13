@@ -1,8 +1,9 @@
 /* Compile-only regression check (not linked/run -- the executable form of
  * this pattern needs int<->double conversion, eg __floatsidf, which isn't
- * implemented for gcc-14 yet).  Verify with:
+ * implemented for gcc-14 yet).  Deliberately not named test_*.c so the test
+ * Makefile's wildcard doesn't try to link and run it.  Verify with:
  *
- *   tms9900-gcc -c -Os zap.c -o /dev/null
+ *   tms9900-gcc -c -Os compileonly_decimal_double_cmp.c -o /dev/null
  *
  * This used to ICE: "(double)(a/b) >= 1.0" crashed GCC's own
  * can_represent_integral_type_p (real.cc), which asserted no real C
