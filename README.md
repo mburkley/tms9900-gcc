@@ -27,10 +27,10 @@ to create modified sources for gcc and binutils.
 
 The branch **main** in the repo contains the latest scripts and patch files for versions 1.x and 2.x.
 The patch files are:
-* binutils-2.44-tms9900-2.1.patch
-* gcc-14.2.0-tms9900-2.1.patch
-* binutils-2.19.1-tms9900-1.13.patch
-* gcc-4.4.0-tms9900-1.34.patch
+* binutils-2.44-tms9900-2.2.patch
+* gcc-14.2.0-tms9900-2.2.patch
+* binutils-2.19.1-tms9900-1.15.patch
+* gcc-4.4.0-tms9900-1.35.patch
 
 Patch files are cumulative.  The latest version of the patch file includes all
 previous updates as well.  Only the latest patch file is stored in the repo.
