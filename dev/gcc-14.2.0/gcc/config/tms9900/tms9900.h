@@ -998,7 +998,7 @@ typedef struct tms9900_args
 /* Define this macro to be an expression with a nonzero value if jump tables
    (for tablejump insns) should be output in the text section, along with the
    assembler instructions. Otherwise, the readonly data section is used. */
-#define JUMP_TABLES_IN_TEXT_SECTION 1
+#define JUMP_TABLES_IN_TEXT_SECTION 0
 
 
 /* Define the pseudo-ops used to switch to the .ctors and .dtors sections.

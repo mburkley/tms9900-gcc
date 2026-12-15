@@ -57,3 +57,27 @@ them.
 
 Regression test: `test/test_misc.c:t_vararg_buf_addr`, which failed (wrote
 to the wrong address) at `-O1`/`-O2`/`-Os` before this fix.
+
+### Jump table from a `switch` statement branches to the wrong place
+
+A separate bug from the one above, despite a similar symptom. GCC PR
+tms9900-gcc#74 (computed `goto` through a table of label pointers) was
+fixed in `test-gcc-14`/2.0 by making `indirect_jump` dereference its
+operand through a scratch register, matching the already-correct
+`tablejump` pattern. That fix addressed the branch instruction's
+addressing semantics only -- it says nothing about where the jump-table
+data itself lives.
+
+`tms9900.h` had `JUMP_TABLES_IN_TEXT_SECTION` set to `1`, which tells GCC
+to emit a `switch` statement's `ADDR_VEC`/`ADDR_DIFF_VEC` (the table of
+label addresses `tablejump` reads from) inline in `.text` right after the
+branch, instead of in the read-only data section. There's no backend
+support in this target for correctly addressing a vector placed that way,
+so switch statements compiled into a jump table could still branch to the
+wrong place even after the PR #74 fix, independent of it. Setting the
+macro to `0` moves the table into `.rodata`, which this target already
+addresses correctly elsewhere.
+
+This macro is also `1` in gcc-4.4.0 (1.x) and gcc-13.2.0, so the same
+latent defect likely affects those builds too -- not fixed there, see
+TODO.md.

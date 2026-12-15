@@ -1045,7 +1045,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/removed32bit.md gcc-14.2.0/gcc/confi
 +
 diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tms9900/tms9900.cc
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc	2026-11-21 21:03:59.801043366 +0000
-+++ gcc-14.2.0/gcc/config/tms9900/tms9900.cc	2026-12-01 22:54:57.346323457 +0000
++++ gcc-14.2.0/gcc/config/tms9900/tms9900.cc	2026-12-15 10:34:51.883755929 +0000
 @@ -0,0 +1,1712 @@
 +/* Subroutines for insn-output.c for TMS9900.
 +   Copyright (C) 1987, 1994, 1995, 1997, 1998, 1999, 2000, 2001, 2002,
@@ -2761,7 +2761,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tms
 +
 diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h gcc-14.2.0/gcc/config/tms9900/tms9900.h
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h	2026-11-21 21:03:59.801043366 +0000
-+++ gcc-14.2.0/gcc/config/tms9900/tms9900.h	2026-11-21 21:03:59.805043378 +0000
++++ gcc-14.2.0/gcc/config/tms9900/tms9900.h	2026-12-15 10:34:56.919764894 +0000
 @@ -0,0 +1,1304 @@
 +/* Definitions of target machine for GNU compiler.
 +   Texas Instruments TMS9900
@@ -3763,7 +3763,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h gcc-14.2.0/gcc/config/tms9
 +/* Define this macro to be an expression with a nonzero value if jump tables
 +   (for tablejump insns) should be output in the text section, along with the
 +   assembler instructions. Otherwise, the readonly data section is used. */
-+#define JUMP_TABLES_IN_TEXT_SECTION 1
++#define JUMP_TABLES_IN_TEXT_SECTION 0
 +
 +
 +/* Define the pseudo-ops used to switch to the .ctors and .dtors sections.
@@ -7137,13 +7137,13 @@ diff -ru gcc-14.2.0-orig/gcc/cppbuiltin.cc gcc-14.2.0/gcc/cppbuiltin.cc
  
 diff -ru gcc-14.2.0-orig/gcc/DATESTAMP gcc-14.2.0/gcc/DATESTAMP
 --- gcc-14.2.0-orig/gcc/DATESTAMP	2026-11-21 21:03:59.797043355 +0000
-+++ gcc-14.2.0/gcc/DATESTAMP	2026-12-01 22:57:09.618548917 +0000
++++ gcc-14.2.0/gcc/DATESTAMP	2026-12-15 10:34:51.883755929 +0000
 @@ -1 +1 @@
 -20240801
 +20261201
 diff -ru gcc-14.2.0-orig/gcc/DEV-PHASE gcc-14.2.0/gcc/DEV-PHASE
 --- gcc-14.2.0-orig/gcc/DEV-PHASE	2026-11-21 21:03:59.797043355 +0000
-+++ gcc-14.2.0/gcc/DEV-PHASE	2026-11-21 21:03:59.801043366 +0000
++++ gcc-14.2.0/gcc/DEV-PHASE	2026-12-13 10:02:40.199242392 +0000
 @@ -0,0 +1 @@
 +TMS9900 patch
 diff -ru gcc-14.2.0-orig/gcc/dfp.cc gcc-14.2.0/gcc/dfp.cc
@@ -7192,8 +7192,8 @@ diff -ru gcc-14.2.0-orig/gcc/Makefile.in gcc-14.2.0/gcc/Makefile.in
  
  CFLAGS-cppdefault.o += $(PREPROCESSOR_DEFINES)
 diff -ru gcc-14.2.0-orig/gcc/real.cc gcc-14.2.0/gcc/real.cc
---- gcc-14.2.0-orig/gcc/real.cc	2026-11-29 23:36:04.517136530 +0000
-+++ gcc-14.2.0/gcc/real.cc	2026-11-29 23:36:04.561136614 +0000
+--- gcc-14.2.0-orig/gcc/real.cc	2026-12-15 10:34:51.879755922 +0000
++++ gcc-14.2.0/gcc/real.cc	2026-12-15 10:34:51.883755929 +0000
 @@ -5469,10 +5469,30 @@
  
  bool format_helper::can_represent_integral_type_p (tree type) const
@@ -7229,7 +7229,7 @@ diff -ru gcc-14.2.0-orig/gcc/real.cc gcc-14.2.0/gcc/real.cc
  }
 diff -ru gcc-14.2.0-orig/gcc/REVISION gcc-14.2.0/gcc/REVISION
 --- gcc-14.2.0-orig/gcc/REVISION	2026-11-21 21:03:59.797043355 +0000
-+++ gcc-14.2.0/gcc/REVISION	2026-11-29 23:36:17.281160485 +0000
++++ gcc-14.2.0/gcc/REVISION	2026-12-15 10:34:51.883755929 +0000
 @@ -0,0 +1 @@
 +2.2
 diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/atof.c gcc-14.2.0/libgcc/config/tms9900/atof.c

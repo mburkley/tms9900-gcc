@@ -23,3 +23,11 @@ surfaced them. See [DEVLOG.md](DEVLOG.md) for implementation background.
   likely somewhere in `calls.cc` (shared across all GCC targets), not
   traced to a conclusion. Low priority -- the workaround has no known
   downside beyond 2 bytes of stack per affected function.
+
+- **Check whether `JUMP_TABLES_IN_TEXT_SECTION` also needs to be set to
+  `0` for gcc-4.4.0 (1.x) and gcc-13.2.0.** Both still have it set to `1`.
+  Fixed for gcc-14.2.0 (2.x, gcc patch 2.2) after a user reported a
+  `switch` statement compiled into a jump table still branching to the
+  wrong place even after the PR #74 computed-`goto` fix -- a separate bug
+  in where the jump-table data is placed, not in the branch instruction
+  itself. Not yet confirmed whether 1.x is actually affected in practice.
