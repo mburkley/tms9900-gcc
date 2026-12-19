@@ -24,7 +24,7 @@ to create modified sources for gcc and binutils.
 The branch **main** in the repo contains the latest scripts and patch files for versions 1.x and 2.x.
 The patch files are:
 * binutils-2.44-tms9900-2.1.patch
-* gcc-14.2.0-tms9900-2.1.patch
+* gcc-14.2.0-tms9900-2.2.patch
 * binutils-2.19.1-tms9900-1.13.patch
 * gcc-4.4.0-tms9900-1.34.patch
 
@@ -50,6 +50,25 @@ cd tms900-gcc
 
 Release Notes - current
 -----------------------
+gcc patch 2.2
+* Fixed byte (QImode) values being read from the wrong half of a register.
+  A byte lives in the high half of a TMS9900 register, but gcc could reuse a
+  byte register as a word, or a word register as a byte, without moving the
+  data (eg `andi r3,>7` applied to a byte held in the high half, or a shift
+  count taken from the wrong byte).  TARGET_CAN_CHANGE_MODE_CLASS now refuses
+  mode changes between a byte and a wider mode in a register, and
+  TARGET_LEGITIMATE_COMBINED_INSN stops combine creating such subregs.  The
+  older REG_OFFSET-based subreg adjustments are disabled, since they misfired
+  on correct code once this was in place.
+* Fixed byte loop counters never reaching zero (eg `for (i = n; i != 0; i--)`
+  with an `unsigned char i`): the flag-setting byte arithmetic patterns now
+  end with `movb rN,rN`, so the status bits reflect the byte and not the
+  whole word.
+* SHIFT_COUNT_TRUNCATED is now 0, and the cbranch patterns have proper
+  operand constraints (fixes an internal compiler error).
+* Added test/test_qimode.c.  t_mask_shift and t_count_down_index fail with
+  patch 2.1 at -O2 and -Os.
+
 binutils patch 1.15
 * fix: level 4 disassembler table misalignment (`idle`/`rset`/`rtwp`/`ckon`/`ckof`/`lrex` decoded one slot early)
 * fix: retain relocations in the final ELF when linking with --emit-relocs

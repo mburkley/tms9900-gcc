@@ -51,3 +51,4 @@ extern void tms9900_register_mode_set (rtx operand, int mode);
 extern void tms9900_inline_debug (const char *fmt,...);
 extern void tms9900_debug_operands (const char *name, rtx ops[], int count);
 extern rtx tms9900_fixup_call_target (rtx);
+extern void tms9900_qi_cc_fixup (rtx_insn *, rtx *);
