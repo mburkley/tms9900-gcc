@@ -41,6 +41,7 @@ along with GCC; see the file COPYING3.  If not see
 #include "output.h"
 #include "insn-attr.h"
 #include "recog.h"
+#include "rtl-iter.h"
 #include "expr.h"
 #include "memmodel.h"
 #include "df.h"
@@ -95,6 +96,7 @@ tms9900_ok_for_sibcall (tree decl ATTRIBUTE_UNUSED, tree exp ATTRIBUTE_UNUSED);
 
 static bool tms9900_fixed_condition_code_regs (unsigned int *, unsigned int *);
 static bool tms9900_truly_noop_truncation (poly_uint64, poly_uint64);
+static bool tms9900_legitimate_combined_insn (rtx_insn *);
 void override_options (void);
 
 static int tms9900_dwarf_label_counter;
@@ -161,6 +163,11 @@ static int tms9900_dwarf_label_counter;
 #undef TARGET_FIXED_CONDITION_CODE_REGS
 #define TARGET_FIXED_CONDITION_CODE_REGS tms9900_fixed_condition_code_regs
 
+static bool tms9900_can_change_mode_class (machine_mode, machine_mode, reg_class_t);
+#undef TARGET_CAN_CHANGE_MODE_CLASS
+#define TARGET_CAN_CHANGE_MODE_CLASS tms9900_can_change_mode_class
+#undef TARGET_LEGITIMATE_COMBINED_INSN
+#define TARGET_LEGITIMATE_COMBINED_INSN tms9900_legitimate_combined_insn
 #undef TARGET_TRULY_NOOP_TRUNCATION
 #define TARGET_TRULY_NOOP_TRUNCATION tms9900_truly_noop_truncation
 
@@ -1214,6 +1221,72 @@ tms9900_truly_noop_truncation (poly_uint64, poly_uint64)
 }
 
 
+/* A byte lives in the high half of its register and the low half may hold
+   anything.  Byte operations done with word instructions (ai, andi, ori,
+   xor, inv, neg, abs) therefore set the status bits from all 16 bits, which
+   is wrong for the byte result.  When INSN is the flag-setting (_cc) variant
+   and the destination is a register, emit a MOVB of the register to itself,
+   which sets the status bits from the byte. */
+void
+tms9900_qi_cc_fixup (rtx_insn *insn, rtx *operands)
+{
+  rtx pat = PATTERN (insn);
+  if (GET_CODE (pat) != PARALLEL)
+    return;
+  rtx first = XVECEXP (pat, 0, 0);
+  if (GET_CODE (first) == SET && REG_P (SET_DEST (first))
+      && REGNO (SET_DEST (first)) == CC_REGNUM && REG_P (operands[0]))
+    output_asm_insn ("movb %0, %0", operands);
+}
+
+/* The REG_OFFSET-based subreg adjustments in tms9900_operand_subreg_offset
+   predate TARGET_CAN_CHANGE_MODE_CLASS below and misfire on correct code
+   once it is in place, so they are disabled. */
+static const bool tms9900_legacy_subreg_fixups = false;
+
+/* Implement TARGET_CAN_CHANGE_MODE_CLASS.  A byte held in a register is in
+   its HIGH half, while gcc takes (reg:QI N) to be the low part of
+   (reg:HI N).  So a register may not be viewed in a mode of a different size
+   when one of the modes is a single byte: such subregs are done in memory
+   (where the byte offsets are right) or by a real truncate/extend. */
+static bool
+tms9900_can_change_mode_class (machine_mode from, machine_mode to, reg_class_t)
+{
+  if (GET_MODE_SIZE (from) == 1 || GET_MODE_SIZE (to) == 1)
+    return known_eq (GET_MODE_SIZE (from), GET_MODE_SIZE (to));
+  return true;
+}
+
+/* Implement TARGET_LEGITIMATE_COMBINED_INSN.  Combine likes to replace
+   (zero_extend:HI (reg:QI)) by the paradoxical (subreg:HI (reg:QI) 0) when
+   the upper bits do not matter (eg ((int)c << 8)).  GCC assumes the QImode
+   value is the low byte of that HImode view, but here a byte lives in the
+   HIGH byte of its register, so after register allocation the HImode use
+   reads the wrong half.  Refuse any combination that creates one. */
+static bool
+tms9900_legitimate_combined_insn (rtx_insn *insn)
+{
+  subrtx_iterator::array_type array;
+  FOR_EACH_SUBRTX (iter, array, PATTERN (insn), ALL)
+    {
+      const_rtx x = *iter;
+      if (GET_CODE (x) == SUBREG
+          && paradoxical_subreg_p (x)
+          && GET_MODE_SIZE (GET_MODE (SUBREG_REG (x))) == 1)
+        return false;
+      /* (subreg:QI (reg:HI) 1) is the low byte of the word, but once the
+         register is allocated it becomes (reg:QI N), which means the HIGH
+         byte here.  Keep combine from creating such narrowing subregs of
+         registers; a real truncate (swpb) is used instead. */
+      if (GET_CODE (x) == SUBREG
+          && GET_MODE (x) == QImode
+          && REG_P (SUBREG_REG (x))
+          && GET_MODE_SIZE (GET_MODE (SUBREG_REG (x))) > 1)
+        return false;
+    }
+  return true;
+}
+
 /* On the TMS9900 a byte lives in the HIGH half of its register.  When combine
  * removes a zero/sign extend it can leave a paradoxical (subreg:HI (reg:QI)),
  * which reload replaces by a hard register carrying REG_OFFSET -1.  The byte is
@@ -1224,6 +1297,12 @@ tms9900_truly_noop_truncation (poly_uint64, poly_uint64)
  * (HImode: needs extending; QImode: +1 offset, a downgraded HImode). */
 bool tms9900_operand_subreg_offset (rtx operand, int mode)
 {
+  /* TARGET_CAN_CHANGE_MODE_CLASS now keeps registers from being viewed in a
+     mode of another size when one is a byte, so no register can arrive here
+     with its byte in the wrong half.  The REG_OFFSET test below was only a
+     heuristic and fires wrongly on correct code; keep it disabled. */
+  if (!tms9900_legacy_subreg_fixups)
+    return false;
   if (!REG_P (operand) || !REG_ATTRS (operand))
     return false;
 

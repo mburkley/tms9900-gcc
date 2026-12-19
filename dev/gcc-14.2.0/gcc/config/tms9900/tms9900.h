@@ -1164,7 +1164,9 @@ EMW*/
 
 /* Define if shifts truncate the shift count which implies one can omit
    a sign-extension or zero-extension of a shift count.  */
-#define SHIFT_COUNT_TRUNCATED	1
+/* Not truncated: a byte lives in the high half of a register, so a QImode
+   shift count is not the low bits of the register. */
+#define SHIFT_COUNT_TRUNCATED	0
 
 /* Value is 1 if truncating an integer of INPREC bits to OUTPREC bits
    is done just by pretending it is already truncated.  */
