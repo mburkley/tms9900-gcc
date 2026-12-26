@@ -1277,6 +1277,46 @@ bool tms9900_operand_subreg_offset (rtx operand, int mode)
   return true;
 }
 
+/* tms9900_operand_subreg_offset's QImode case relies on REG_ATTRS->offset,
+ * which belongs to the (possibly shared) register rtx, not to a specific
+ * point in the insn stream -- it can still say "offset 1" on a register
+ * whose value a trunchiqi2 has since moved into place with an in-place
+ * swpb.  Without this check that stale offset causes a second, cancelling
+ * correction: the register gets swapped, truncated, and swapped back to its
+ * original (untruncated) byte.
+ *
+ * Return true if OPERAND's hard register was most recently defined, before
+ * INSN, by an in-place QImode truncation (trunchiqi2) -- i.e. its byte is
+ * already correctly positioned and OPERAND needs no further correction. */
+bool
+tms9900_subreg_already_truncated (rtx_insn *insn, rtx operand)
+{
+  unsigned int regno = REGNO (operand);
+  rtx_insn *prev;
+
+  for (prev = PREV_INSN (insn); prev; prev = PREV_INSN (prev))
+    {
+      if (!NONDEBUG_INSN_P (prev))
+        {
+          if (LABEL_P (prev) || CALL_P (prev))
+            return false;
+          continue;
+        }
+
+      rtx pat = PATTERN (prev);
+      if (GET_CODE (pat) != SET)
+        return false;
+
+      rtx dest = SET_DEST (pat);
+      if (!REG_P (dest) || REGNO (dest) != regno)
+        continue;
+
+      return GET_CODE (SET_SRC (pat)) == TRUNCATE && GET_MODE (dest) == QImode;
+    }
+
+  return false;
+}
+
 /* If *OP needs correcting (see above) emit the instruction to move the byte
  * to the low half.  If IN_PLACE the register may be modified (it is the tied
  * destination, or dies here); otherwise it is copied to R0 first and *OP is

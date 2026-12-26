@@ -88,6 +88,8 @@ gcc patch 2.2 (gcc version gcc-14.2.0)
   could corrupt data, at `-O1` and above
 * Fixed a `switch` statement compiled into a jump table branching to the
   wrong place
+* Fixed a bug that could store the wrong value in a `char` struct field,
+  at `-O1` and `-Os`
 
 binutils patch 1.15 (binutils-2.19.1)
 * fix: level 4 disassembler table misalignment (`idle`/`rset`/`rtwp`/`ckon`/`ckof`/`lrex` decoded one slot early)

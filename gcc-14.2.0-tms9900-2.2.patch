@@ -1045,8 +1045,8 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/removed32bit.md gcc-14.2.0/gcc/confi
 +
 diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tms9900/tms9900.cc
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc	2026-11-21 21:03:59.801043366 +0000
-+++ gcc-14.2.0/gcc/config/tms9900/tms9900.cc	2026-12-15 10:34:51.883755929 +0000
-@@ -0,0 +1,1712 @@
++++ gcc-14.2.0/gcc/config/tms9900/tms9900.cc	2026-12-26 13:18:49.411872168 +0000
+@@ -0,0 +1,1752 @@
 +/* Subroutines for insn-output.c for TMS9900.
 +   Copyright (C) 1987, 1994, 1995, 1997, 1998, 1999, 2000, 2001, 2002,
 +   2004, 2005, 2006, 2007, 2008
@@ -2324,6 +2324,46 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tms
 +    }
 +
 +  return true;
++}
++
++/* tms9900_operand_subreg_offset's QImode case relies on REG_ATTRS->offset,
++ * which belongs to the (possibly shared) register rtx, not to a specific
++ * point in the insn stream -- it can still say "offset 1" on a register
++ * whose value a trunchiqi2 has since moved into place with an in-place
++ * swpb.  Without this check that stale offset causes a second, cancelling
++ * correction: the register gets swapped, truncated, and swapped back to its
++ * original (untruncated) byte.
++ *
++ * Return true if OPERAND's hard register was most recently defined, before
++ * INSN, by an in-place QImode truncation (trunchiqi2) -- i.e. its byte is
++ * already correctly positioned and OPERAND needs no further correction. */
++bool
++tms9900_subreg_already_truncated (rtx_insn *insn, rtx operand)
++{
++  unsigned int regno = REGNO (operand);
++  rtx_insn *prev;
++
++  for (prev = PREV_INSN (insn); prev; prev = PREV_INSN (prev))
++    {
++      if (!NONDEBUG_INSN_P (prev))
++        {
++          if (LABEL_P (prev) || CALL_P (prev))
++            return false;
++          continue;
++        }
++
++      rtx pat = PATTERN (prev);
++      if (GET_CODE (pat) != SET)
++        return false;
++
++      rtx dest = SET_DEST (pat);
++      if (!REG_P (dest) || REGNO (dest) != regno)
++        continue;
++
++      return GET_CODE (SET_SRC (pat)) == TRUNCATE && GET_MODE (dest) == QImode;
++    }
++
++  return false;
 +}
 +
 +/* If *OP needs correcting (see above) emit the instruction to move the byte
@@ -4069,8 +4109,8 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h gcc-14.2.0/gcc/config/tms9
 +
 diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tms9900/tms9900.md
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md	2026-11-21 21:03:59.801043366 +0000
-+++ gcc-14.2.0/gcc/config/tms9900/tms9900.md	2026-11-21 21:03:59.805043378 +0000
-@@ -0,0 +1,2921 @@
++++ gcc-14.2.0/gcc/config/tms9900/tms9900.md	2026-12-26 13:18:52.539877750 +0000
+@@ -0,0 +1,2922 @@
 +;;- Machine description for the tms9900 for GNU C compiler
 +;; Copyright (C) 2010-2023 Free Software Foundation, Inc.
 +;; Contributed by Eric Welser and Mark Burkley (mark@burkley.net)
@@ -4512,7 +4552,8 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tms
 +     * a char argument), so the byte wanted is its LOW byte, but movb reads the
 +     * high byte.  Move the whole word and swap.  */
 +    if (<MODE>mode == QImode && REG_P (operands[1])
-+        && tms9900_operand_subreg_offset (operands[1], QImode))
++        && tms9900_operand_subreg_offset (operands[1], QImode)
++        && !tms9900_subreg_already_truncated (insn, operands[1]))
 +    {
 +      if (REG_P (operands[0]))
 +      {
@@ -7035,8 +7076,8 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.opt.urls gcc-14.2.0/gcc/conf
 +; skipping UrlSuffix for 'mti99-float' due to finding no URLs
 diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900-protos.h gcc-14.2.0/gcc/config/tms9900/tms9900-protos.h
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900-protos.h	2026-11-21 21:03:59.801043366 +0000
-+++ gcc-14.2.0/gcc/config/tms9900/tms9900-protos.h	2026-11-21 21:03:59.805043378 +0000
-@@ -0,0 +1,53 @@
++++ gcc-14.2.0/gcc/config/tms9900/tms9900-protos.h	2026-12-26 13:18:46.103866265 +0000
+@@ -0,0 +1,54 @@
 +/* Definitions of target machine for GNU compiler, for the TMS9900
 +   Copyright (C) 2000-2023 Free Software Foundation, Inc.
 +   Contributed by Eric Welser and Mark Burkley (mark@burkley.net)
@@ -7076,6 +7117,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900-protos.h gcc-14.2.0/gcc/conf
 +extern void tms9900_expand_prologue (void);
 +extern void tms9900_expand_epilogue (bool is_sibcall);
 +extern bool tms9900_operand_subreg_offset (rtx operand, int mode);
++extern bool tms9900_subreg_already_truncated (rtx_insn *insn, rtx operand);
 +extern void tms9900_extend_subreg_operand (rtx_insn *insn, rtx *op, bool in_place);
 +extern int tms9900_starting_frame_offset(void);
 +extern int tms9900_reg_ok_for_base(int strict, rtx reg);

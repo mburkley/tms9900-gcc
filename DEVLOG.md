@@ -81,3 +81,66 @@ addresses correctly elsewhere.
 This macro is also `1` in gcc-4.4.0 (1.x) and gcc-13.2.0, so the same
 latent defect likely affects those builds too -- not fixed there, see
 TODO.md.
+
+### A struct's char field can be stored as zero, or another field's old value (-O1/-Os)
+
+Reported against the Rogue port's `make_room()` (`level.c`): four sibling
+`char` fields of a struct (`top_row`, `bottom_row`, `left_col`,
+`right_col`) are computed as `short` locals and stored at the end of the
+function; `left_col` consistently came out `0`.
+
+On this target a `char` value lives in the *high* byte of its 16-bit
+register (`tms9900_truly_noop_truncation` always returns false -- an
+HI-to-QI truncation is never a free no-op here), so truncating a `short`
+to `char` in place is a single `swpb` (`trunchiqi2`, tied `"0,0"`).
+Separately, `tms9900_operand_subreg_offset()`'s QImode case emits a
+*second* `swpb` + `movb` whenever a QImode operand's `REG_ATTRS` offset is
+`1` and `ORIGINAL_REGNO (operand) == REGNO (operand)` -- meant to catch a
+register combine/CSE reused for both a wider and a narrower value, where
+the byte actually wanted is the low byte but `movb` only ever reads the
+high one.
+
+`REG_ATTRS` belongs to the register rtx, not to a point in the
+instruction stream, and for a hard register referenced directly (no
+reload-generated pseudo clone, which is exactly what
+`ORIGINAL_REGNO == REGNO` detects) that rtx is shared across every mention
+of the same hard register in the function. `trunchiqi2`'s tied constraint
+guarantees its output operand *is* such a direct hard-register reference,
+so after it runs, that shared rtx still carries the `REG_ATTRS` offset
+from before the truncation -- nothing clears it. When reload happens to
+leave the truncated value in that same hard register with no clone (which
+only one of the four sibling fields did here, apparently by chance of
+register pressure), the later store sees the stale offset and reapplies
+the correction: `swpb` (trunchiqi2, correct) / `mov`+`swpb` (spurious,
+cancelling) -- putting the original, untruncated high byte back in place
+of the truncated one.
+
+Confirmed empirically (not just by inspection) with temporary
+`TMS9900_DEBUG_SUBREG`-gated tracing in
+`tms9900_operand_subreg_offset()`: of the four fields, only the one hitting
+`ORIGINAL_REGNO == REGNO` got the second correction, and only after a
+`trunchiqi2` had already run on that exact register.
+
+Fix: `tms9900_subreg_already_truncated()` walks back from the current
+insn to the most recent definition of the operand's hard register; if
+that definition was an in-place QImode truncation (`trunchiqi2`), the
+byte is already correctly positioned and `tms9900_mov<mode>` skips the
+extra correction. Scoped to the QImode case only -- the HImode branch of
+`tms9900_operand_subreg_offset()` has the same `ORIGINAL_REGNO == REGNO`
+shortcut and could in principle have the same staleness problem, but no
+failure has been observed there, so it was left alone.
+
+Reproducing this needed the real reported function, not a hand-written
+reduction -- two independent attempts at a minimal repro (different
+struct shape, a lighter stand-in PRNG, no surrounding `switch`/loop)
+compiled clean at `-Os`, evidently allocating registers differently
+enough to never trigger the stale-attrs coincidence. The regression test
+(`test/test_subreg_swap.c`) is therefore a close adaptation of the actual
+`make_room()`/`get_rand()`/`rand_percent()` from the Rogue port, kept
+`noinline` (inlined into its caller it also stopped reproducing), and
+confirmed to fail before this fix and pass after it, at `-O0` and `-Os`.
+
+It also fails at `-O2`, identically before and after this fix (byte for
+byte identical generated code either way) -- a separate, still-open bug
+where GCC's `-O2` merges adjacent char-field stores into one word store
+and gets a byte wrong doing it. See TODO.md.

@@ -31,3 +31,16 @@ surfaced them. See [DEVLOG.md](DEVLOG.md) for implementation background.
   wrong place even after the PR #74 computed-`goto` fix -- a separate bug
   in where the jump-table data is placed, not in the branch instruction
   itself. Not yet confirmed whether 1.x is actually affected in practice.
+
+- **Test [PR #92](https://github.com/mburkley/tms9900-gcc/pull/92).** Not
+  yet reviewed or tested -- `gh` isn't available in this environment to pull
+  its description/diff, so check it directly on GitHub first.
+
+- **At `-O2`, merging adjacent char struct-field stores into one word
+  store (`soc`/`sla`) can store the wrong byte in one half of the word.**
+  Found while adding a regression test for the `left_col` double-swap bug
+  (gcc patch 2.2) -- same test, same symptom, but reproduces identically
+  before and after that fix, so it's a separate bug in a different
+  optimization that only fires at `-O2`. `test/test_subreg_swap.c` fails
+  at `-O2` for this reason; it passes at `-O0` and `-Os`. Not yet root
+  caused.
