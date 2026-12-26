@@ -74,7 +74,9 @@ LIB2ADD = \
  $(srcdir)/config/tms9900/gedf2.c \
  $(srcdir)/config/tms9900/gtdf2.c \
  $(srcdir)/config/tms9900/ledf2.c \
- $(srcdir)/config/tms9900/ltdf2.c
+ $(srcdir)/config/tms9900/ltdf2.c \
+ $(srcdir)/config/tms9900/floatsidf.c \
+ $(srcdir)/config/tms9900/floatunsidf.c
 
 # Tell make where to find headers for above
 LIBGCC2_INCLUDES += -I$(srcdir)/config/tms9900

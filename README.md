@@ -90,6 +90,9 @@ gcc patch 2.2 (gcc version gcc-14.2.0)
   wrong place
 * Fixed a bug that could store the wrong value in a `char` struct field,
   at `-O1` and `-Os`
+* Implemented `__floatsidf`/`__floatunsidf` (`int`/`long` to `double`
+  conversion) in libgcc -- a plain `double x = some_int;` previously
+  failed to link
 
 binutils patch 1.15 (binutils-2.19.1)
 * fix: level 4 disassembler table misalignment (`idle`/`rset`/`rtwp`/`ckon`/`ckof`/`lrex` decoded one slot early)

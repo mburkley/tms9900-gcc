@@ -1,4 +1,4 @@
-diff -ru gcc-14.2.0-orig/config.sub gcc-14.2.0/config.sub
+diff -ruN gcc-14.2.0-orig/config.sub gcc-14.2.0/config.sub
 --- gcc-14.2.0-orig/config.sub	2026-11-21 21:03:59.797043355 +0000
 +++ gcc-14.2.0/config.sub	2026-11-21 21:03:59.801043366 +0000
 @@ -1002,6 +1002,9 @@
@@ -29,7 +29,7 @@ diff -ru gcc-14.2.0-orig/config.sub gcc-14.2.0/config.sub
  	*-dec | vax-*)
  		os=ultrix4.2
  		;;
-diff -ru gcc-14.2.0-orig/gcc/c-family/c-cppbuiltin.cc gcc-14.2.0/gcc/c-family/c-cppbuiltin.cc
+diff -ruN gcc-14.2.0-orig/gcc/c-family/c-cppbuiltin.cc gcc-14.2.0/gcc/c-family/c-cppbuiltin.cc
 --- gcc-14.2.0-orig/gcc/c-family/c-cppbuiltin.cc	2026-11-21 21:03:59.797043355 +0000
 +++ gcc-14.2.0/gcc/c-family/c-cppbuiltin.cc	2026-11-21 21:03:59.801043366 +0000
 @@ -140,9 +140,16 @@
@@ -74,7 +74,7 @@ diff -ru gcc-14.2.0-orig/gcc/c-family/c-cppbuiltin.cc gcc-14.2.0/gcc/c-family/c-
  
    /* The number of radix digits, p, in the floating-point significand.  */
    sprintf (name, "__%s_MANT_DIG__", name_prefix);
-diff -ru gcc-14.2.0-orig/gcc/common/config/tms9900/tms9900-common.cc gcc-14.2.0/gcc/common/config/tms9900/tms9900-common.cc
+diff -ruN gcc-14.2.0-orig/gcc/common/config/tms9900/tms9900-common.cc gcc-14.2.0/gcc/common/config/tms9900/tms9900-common.cc
 --- gcc-14.2.0-orig/gcc/common/config/tms9900/tms9900-common.cc	2026-11-21 21:03:59.797043355 +0000
 +++ gcc-14.2.0/gcc/common/config/tms9900/tms9900-common.cc	2026-11-21 21:03:59.801043366 +0000
 @@ -0,0 +1,63 @@
@@ -141,7 +141,7 @@ diff -ru gcc-14.2.0-orig/gcc/common/config/tms9900/tms9900-common.cc gcc-14.2.0/
 +#define TARGET_OPTION_INIT_STRUCT tms9900_option_init_struct
 +
 +struct gcc_targetm_common targetm_common = TARGETM_COMMON_INITIALIZER;
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/atof.cc gcc-14.2.0/gcc/config/tms9900/atof.cc
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/atof.cc gcc-14.2.0/gcc/config/tms9900/atof.cc
 --- gcc-14.2.0-orig/gcc/config/tms9900/atof.cc	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/atof.cc	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,142 @@
@@ -287,7 +287,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/atof.cc gcc-14.2.0/gcc/config/tms990
 +
 +   // return d;
 +}
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/constraints.md gcc-14.2.0/gcc/config/tms9900/constraints.md
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/constraints.md gcc-14.2.0/gcc/config/tms9900/constraints.md
 --- gcc-14.2.0-orig/gcc/config/tms9900/constraints.md	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/constraints.md	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,85 @@
@@ -376,7 +376,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/constraints.md gcc-14.2.0/gcc/config
 +
 +(define_register_constraint "S" "SHIFT_REGS"
 +  "Shift amount register.")
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/defines.md gcc-14.2.0/gcc/config/tms9900/defines.md
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/defines.md gcc-14.2.0/gcc/config/tms9900/defines.md
 --- gcc-14.2.0-orig/gcc/config/tms9900/defines.md	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/defines.md	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,137 @@
@@ -517,7 +517,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/defines.md gcc-14.2.0/gcc/config/tms
 +; (define_subst_attr "cc_cc" "cc_cc" "_nocc" "_cc")
 +(define_subst_attr "cc_cc" "cc_cc" "" "_cc")
 +; (define_subst_attr "cc_ccnz" "cc_ccnz" "_nocc" "_cc")
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/ftoa.cc gcc-14.2.0/gcc/config/tms9900/ftoa.cc
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/ftoa.cc gcc-14.2.0/gcc/config/tms9900/ftoa.cc
 --- gcc-14.2.0-orig/gcc/config/tms9900/ftoa.cc	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/ftoa.cc	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,55 @@
@@ -576,7 +576,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/ftoa.cc gcc-14.2.0/gcc/config/tms990
 +    *p=0;
 +}
 +
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/predicates.md gcc-14.2.0/gcc/config/tms9900/predicates.md
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/predicates.md gcc-14.2.0/gcc/config/tms9900/predicates.md
 --- gcc-14.2.0-orig/gcc/config/tms9900/predicates.md	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/predicates.md	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,13 @@
@@ -593,7 +593,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/predicates.md gcc-14.2.0/gcc/config/
 +;   (ior (match_operand 0 "register_operand")
 +;        (match_operand 0 "const0_operand")))
 +
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/removed32bit.md gcc-14.2.0/gcc/config/tms9900/removed32bit.md
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/removed32bit.md gcc-14.2.0/gcc/config/tms9900/removed32bit.md
 --- gcc-14.2.0-orig/gcc/config/tms9900/removed32bit.md	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/removed32bit.md	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,446 @@
@@ -1043,7 +1043,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/removed32bit.md gcc-14.2.0/gcc/confi
 +  [(set_attr "length" "18,22,26")])
 +
 +
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tms9900/tms9900.cc
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tms9900/tms9900.cc
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/tms9900.cc	2026-12-26 13:18:49.411872168 +0000
 @@ -0,0 +1,1752 @@
@@ -2799,7 +2799,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tms
 +    return target;
 +}
 +
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h gcc-14.2.0/gcc/config/tms9900/tms9900.h
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h gcc-14.2.0/gcc/config/tms9900/tms9900.h
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/tms9900.h	2026-12-15 10:34:56.919764894 +0000
 @@ -0,0 +1,1304 @@
@@ -4107,7 +4107,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h gcc-14.2.0/gcc/config/tms9
 +                               const char *lab1, const char *lab2);
 +#endif
 +
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tms9900/tms9900.md
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tms9900/tms9900.md
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/tms9900.md	2026-12-26 13:18:52.539877750 +0000
 @@ -0,0 +1,2922 @@
@@ -7033,7 +7033,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tms
 +  }
 +  [(set_attr "length" "4")])
 +
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.opt gcc-14.2.0/gcc/config/tms9900/tms9900.opt
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.opt gcc-14.2.0/gcc/config/tms9900/tms9900.opt
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.opt	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/tms9900.opt	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,28 @@
@@ -7065,7 +7065,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.opt gcc-14.2.0/gcc/config/tm
 +Target RejectNegative InverseMask(NO_TI99_FLOAT)
 +Generate TI console ROM compatible doubles and floats
 +
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.opt.urls gcc-14.2.0/gcc/config/tms9900/tms9900.opt.urls
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.opt.urls gcc-14.2.0/gcc/config/tms9900/tms9900.opt.urls
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.opt.urls	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/tms9900.opt.urls	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,5 @@
@@ -7074,7 +7074,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900.opt.urls gcc-14.2.0/gcc/conf
 +; skipping UrlSuffix for 'mno-ti99-float' due to finding no URLs
 +
 +; skipping UrlSuffix for 'mti99-float' due to finding no URLs
-diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900-protos.h gcc-14.2.0/gcc/config/tms9900/tms9900-protos.h
+diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900-protos.h gcc-14.2.0/gcc/config/tms9900/tms9900-protos.h
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900-protos.h	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config/tms9900/tms9900-protos.h	2026-12-26 13:18:46.103866265 +0000
 @@ -0,0 +1,54 @@
@@ -7132,7 +7132,7 @@ diff -ru gcc-14.2.0-orig/gcc/config/tms9900/tms9900-protos.h gcc-14.2.0/gcc/conf
 +extern void tms9900_inline_debug (const char *fmt,...);
 +extern void tms9900_debug_operands (const char *name, rtx ops[], int count);
 +extern rtx tms9900_fixup_call_target (rtx);
-diff -ru gcc-14.2.0-orig/gcc/config.gcc gcc-14.2.0/gcc/config.gcc
+diff -ruN gcc-14.2.0-orig/gcc/config.gcc gcc-14.2.0/gcc/config.gcc
 --- gcc-14.2.0-orig/gcc/config.gcc	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config.gcc	2026-11-21 21:03:59.805043378 +0000
 @@ -584,6 +584,9 @@
@@ -7156,7 +7156,7 @@ diff -ru gcc-14.2.0-orig/gcc/config.gcc gcc-14.2.0/gcc/config.gcc
  v850-*-rtems*)
  	target_cpu_default="TARGET_CPU_generic"
  	tm_file="elfos.h v850/v850.h"
-diff -ru gcc-14.2.0-orig/gcc/cppbuiltin.cc gcc-14.2.0/gcc/cppbuiltin.cc
+diff -ruN gcc-14.2.0-orig/gcc/cppbuiltin.cc gcc-14.2.0/gcc/cppbuiltin.cc
 --- gcc-14.2.0-orig/gcc/cppbuiltin.cc	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/cppbuiltin.cc	2026-11-21 21:03:59.805043378 +0000
 @@ -71,6 +71,17 @@
@@ -7177,18 +7177,18 @@ diff -ru gcc-14.2.0-orig/gcc/cppbuiltin.cc gcc-14.2.0/gcc/cppbuiltin.cc
  }
  
  
-diff -ru gcc-14.2.0-orig/gcc/DATESTAMP gcc-14.2.0/gcc/DATESTAMP
+diff -ruN gcc-14.2.0-orig/gcc/DATESTAMP gcc-14.2.0/gcc/DATESTAMP
 --- gcc-14.2.0-orig/gcc/DATESTAMP	2026-11-21 21:03:59.797043355 +0000
 +++ gcc-14.2.0/gcc/DATESTAMP	2026-12-15 10:34:51.883755929 +0000
 @@ -1 +1 @@
 -20240801
 +20261201
-diff -ru gcc-14.2.0-orig/gcc/DEV-PHASE gcc-14.2.0/gcc/DEV-PHASE
+diff -ruN gcc-14.2.0-orig/gcc/DEV-PHASE gcc-14.2.0/gcc/DEV-PHASE
 --- gcc-14.2.0-orig/gcc/DEV-PHASE	2026-11-21 21:03:59.797043355 +0000
 +++ gcc-14.2.0/gcc/DEV-PHASE	2026-12-13 10:02:40.199242392 +0000
 @@ -0,0 +1 @@
 +TMS9900 patch
-diff -ru gcc-14.2.0-orig/gcc/dfp.cc gcc-14.2.0/gcc/dfp.cc
+diff -ruN gcc-14.2.0-orig/gcc/dfp.cc gcc-14.2.0/gcc/dfp.cc
 --- gcc-14.2.0-orig/gcc/dfp.cc	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/dfp.cc	2026-11-21 21:03:59.805043378 +0000
 @@ -456,7 +456,15 @@
@@ -7208,7 +7208,7 @@ diff -ru gcc-14.2.0-orig/gcc/dfp.cc gcc-14.2.0/gcc/dfp.cc
  
    decimal_from_decnumber (r, &dn, &set);
  }
-diff -ru gcc-14.2.0-orig/gcc/Makefile.in gcc-14.2.0/gcc/Makefile.in
+diff -ruN gcc-14.2.0-orig/gcc/Makefile.in gcc-14.2.0/gcc/Makefile.in
 --- gcc-14.2.0-orig/gcc/Makefile.in	2026-11-21 21:03:59.797043355 +0000
 +++ gcc-14.2.0/gcc/Makefile.in	2026-11-21 21:03:59.801043366 +0000
 @@ -957,6 +957,12 @@
@@ -7233,7 +7233,7 @@ diff -ru gcc-14.2.0-orig/gcc/Makefile.in gcc-14.2.0/gcc/Makefile.in
  cppbuiltin.o: $(BASEVER)
  
  CFLAGS-cppdefault.o += $(PREPROCESSOR_DEFINES)
-diff -ru gcc-14.2.0-orig/gcc/real.cc gcc-14.2.0/gcc/real.cc
+diff -ruN gcc-14.2.0-orig/gcc/real.cc gcc-14.2.0/gcc/real.cc
 --- gcc-14.2.0-orig/gcc/real.cc	2026-12-15 10:34:51.879755922 +0000
 +++ gcc-14.2.0/gcc/real.cc	2026-12-15 10:34:51.883755929 +0000
 @@ -5469,10 +5469,30 @@
@@ -7269,12 +7269,12 @@ diff -ru gcc-14.2.0-orig/gcc/real.cc gcc-14.2.0/gcc/real.cc
    bool signed_p = TYPE_SIGN (type) == SIGNED;
    return TYPE_PRECISION (type) - signed_p <= significand_size (*this);
  }
-diff -ru gcc-14.2.0-orig/gcc/REVISION gcc-14.2.0/gcc/REVISION
+diff -ruN gcc-14.2.0-orig/gcc/REVISION gcc-14.2.0/gcc/REVISION
 --- gcc-14.2.0-orig/gcc/REVISION	2026-11-21 21:03:59.797043355 +0000
 +++ gcc-14.2.0/gcc/REVISION	2026-12-15 10:34:51.883755929 +0000
 @@ -0,0 +1 @@
 +2.2
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/atof.c gcc-14.2.0/libgcc/config/tms9900/atof.c
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/atof.c gcc-14.2.0/libgcc/config/tms9900/atof.c
 --- gcc-14.2.0-orig/libgcc/config/tms9900/atof.c	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/atof.c	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,142 @@
@@ -7420,7 +7420,7 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/atof.c gcc-14.2.0/libgcc/config/t
 +
 +   // return d;
 +}
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/d_adj_neg_pos.c gcc-14.2.0/libgcc/config/tms9900/d_adj_neg_pos.c
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/d_adj_neg_pos.c gcc-14.2.0/libgcc/config/tms9900/d_adj_neg_pos.c
 --- gcc-14.2.0-orig/libgcc/config/tms9900/d_adj_neg_pos.c	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/d_adj_neg_pos.c	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,18 @@
@@ -7442,7 +7442,7 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/d_adj_neg_pos.c gcc-14.2.0/libgcc
 +   }
 +   return np;
 +}
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/d_compare.c gcc-14.2.0/libgcc/config/tms9900/d_compare.c
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/d_compare.c gcc-14.2.0/libgcc/config/tms9900/d_compare.c
 --- gcc-14.2.0-orig/libgcc/config/tms9900/d_compare.c	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/d_compare.c	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,47 @@
@@ -7493,7 +7493,7 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/d_compare.c gcc-14.2.0/libgcc/con
 +
 +   return r;
 +}
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/double.c gcc-14.2.0/libgcc/config/tms9900/double.c
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/double.c gcc-14.2.0/libgcc/config/tms9900/double.c
 --- gcc-14.2.0-orig/libgcc/config/tms9900/double.c	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/double.c	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,106 @@
@@ -7603,7 +7603,7 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/double.c gcc-14.2.0/libgcc/config
 +
 +  return *FDIV_QUOTIENT;
 +}
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/eqdf2.c gcc-14.2.0/libgcc/config/tms9900/eqdf2.c
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/eqdf2.c gcc-14.2.0/libgcc/config/tms9900/eqdf2.c
 --- gcc-14.2.0-orig/libgcc/config/tms9900/eqdf2.c	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/eqdf2.c	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,15 @@
@@ -7622,7 +7622,128 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/eqdf2.c gcc-14.2.0/libgcc/config/
 +   }
 +   return cmp;
 +}
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/ftoa.c gcc-14.2.0/libgcc/config/tms9900/ftoa.c
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/floatsidf.c gcc-14.2.0/libgcc/config/tms9900/floatsidf.c
+--- gcc-14.2.0-orig/libgcc/config/tms9900/floatsidf.c	1970-01-01 01:00:00.000000000 +0100
++++ gcc-14.2.0/libgcc/config/tms9900/floatsidf.c	2026-12-26 16:04:08.133018696 +0000
+@@ -0,0 +1,43 @@
++/* floatsidf.c
++   Converts a signed 32-bit integer to a double.  See floatunsidf.c for why
++   the parameter must be `long` (32-bit, SImode) rather than `int` (16-bit
++   on this target) -- GCC's int-to-double libcall always passes a 32-bit
++   value, even when the C source value started out as a 16-bit int.
++
++   Negating a negative result's exponent and first mantissa byte in place
++   (below) is mis-optimized at -O1 for this specific function shape (a
++   global function returning a local `double` assigned from a call, two of
++   its bytes then rewritten through a char pointer): the backend's
++   byte-store-to-word-op combine picks the wrong byte out of a swpb'd
++   register for the exponent half of the result.  Confirmed by tracing the
++   generated -O1 asm for __floatsidf(-5): byte 1 (mantissa) comes out
++   correct but byte 0 (exponent) comes out as the bitwise complement of the
++   wrong half of the word.  Passes at -O0, -Os and -O2.  libgcc always
++   builds this file at -Os (LIBGCC2_CFLAGS in t-tms9900), so this doesn't
++   reach the shipped library, but the attribute below is cheap insurance
++   against that changing later. */
++
++extern double __floatunsidf (unsigned long k);
++
++double __floatsidf (long k) __attribute__((optimize("Os")));
++
++double __floatsidf (long k)
++{
++    int neg_pos = 1;
++
++    if (k < 0) {
++        neg_pos = -1;
++        k = -k;
++    }
++
++    double d = __floatunsidf ((unsigned long) k);
++
++    if (neg_pos == -1) {
++        char *p = (char *) &d;
++        *p = -(*p) - 1;
++        p++;
++        *p = -(*p);
++    }
++
++    return d;
++}
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/floatunsidf.c gcc-14.2.0/libgcc/config/tms9900/floatunsidf.c
+--- gcc-14.2.0-orig/libgcc/config/tms9900/floatunsidf.c	1970-01-01 01:00:00.000000000 +0100
++++ gcc-14.2.0/libgcc/config/tms9900/floatunsidf.c	2026-12-26 16:28:35.427552879 +0000
+@@ -0,0 +1,70 @@
++/* floatunsidf.c
++   Converts an unsigned 32-bit integer to a double (this target's radix-100
++   TI real format).  Decomposes k into decimal digits and then follows the
++   same digit-pairing/exponent-biasing scheme as atof.c's ASCII->TI real
++   conversion (already known-correct).
++
++   __floatunsidf/__floatsidf are libcalls GCC emits for any integer-to-double
++   conversion, after widening the source value to SImode (32 bits) -- on
++   this target that's `long`, not `int` (`int` is 16 bits here).  A plain
++   `double d = some_int;` widens the 16-bit int to 32 bits and calls this
++   same function, so it must handle the full 32-bit range correctly.
++
++   Deliberately avoids zero-initializing `digits[]` and avoids any
++   shift/copy of its contents: gcc's `-Os` loop-idiom pass turns a
++   zero-fill loop into a `memset` call and a shift loop into `memmove`,
++   and neither symbol exists on this freestanding target -- libgcc.a built
++   fine but failed to *link* downstream the moment anything called this
++   function.  Padding is handled by a bounds check at the read side
++   instead, so no slot the caller doesn't explicitly write ever needs to
++   be touched. */
++
++static const unsigned long pow10[] = {
++    1000000000UL, 100000000UL, 10000000UL, 1000000UL, 100000UL,
++    10000UL, 1000UL, 100UL, 10UL, 1UL
++};
++
++double __floatunsidf (unsigned long k)
++{
++    double d;
++    char *w = (char *) &d;
++    int digits[10];
++    int nd = 0;
++    int offset;
++    int exp;
++    int i;
++
++    if (k == 0) {
++        d = 0.0;
++        return d;
++    }
++
++    for (i = 0; i < 10; i++) {
++        int digit = (int) (k / pow10[i]);
++        k -= (unsigned long) digit * pow10[i];
++        if (digit || nd) {
++            digits[nd] = digit;
++            nd++;
++        }
++    }
++
++    offset = (nd % 2) ? 1 : 0;
++    exp = 0x3F + nd / 2;
++    if (nd % 2) {
++        exp++;
++    }
++
++    *w = (char) exp;
++    w++;
++
++    for (i = 0; i < 7; i++) {
++        int idx_hi = 2 * i - offset;
++        int idx_lo = idx_hi + 1;
++        int hi = (idx_hi >= 0 && idx_hi < nd) ? digits[idx_hi] : 0;
++        int lo = (idx_lo >= 0 && idx_lo < nd) ? digits[idx_lo] : 0;
++        *w = (char) (hi * 10 + lo);
++        w++;
++    }
++
++    return d;
++}
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/ftoa.c gcc-14.2.0/libgcc/config/tms9900/ftoa.c
 --- gcc-14.2.0-orig/libgcc/config/tms9900/ftoa.c	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/ftoa.c	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,55 @@
@@ -7681,7 +7802,7 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/ftoa.c gcc-14.2.0/libgcc/config/t
 +    *p=0;
 +}
 +
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/gedf2.c gcc-14.2.0/libgcc/config/tms9900/gedf2.c
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/gedf2.c gcc-14.2.0/libgcc/config/tms9900/gedf2.c
 --- gcc-14.2.0-orig/libgcc/config/tms9900/gedf2.c	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/gedf2.c	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,9 @@
@@ -7694,7 +7815,7 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/gedf2.c gcc-14.2.0/libgcc/config/
 +int __gedf2 (double a, double b) {
 +   return d_compare (a, b); 
 +}
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/gtdf2.c gcc-14.2.0/libgcc/config/tms9900/gtdf2.c
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/gtdf2.c gcc-14.2.0/libgcc/config/tms9900/gtdf2.c
 --- gcc-14.2.0-orig/libgcc/config/tms9900/gtdf2.c	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/gtdf2.c	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,9 @@
@@ -7707,7 +7828,7 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/gtdf2.c gcc-14.2.0/libgcc/config/
 +int __gtdf2 (double a, double b) {
 +   return d_compare (a, b);
 +} 
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/ledf2.c gcc-14.2.0/libgcc/config/tms9900/ledf2.c
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/ledf2.c gcc-14.2.0/libgcc/config/tms9900/ledf2.c
 --- gcc-14.2.0-orig/libgcc/config/tms9900/ledf2.c	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/ledf2.c	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,9 @@
@@ -7720,7 +7841,7 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/ledf2.c gcc-14.2.0/libgcc/config/
 +int __ledf2 (double a, double b) {
 +   return d_compare (a, b); 
 +}  
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/lib1funcs.asm gcc-14.2.0/libgcc/config/tms9900/lib1funcs.asm
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/lib1funcs.asm gcc-14.2.0/libgcc/config/tms9900/lib1funcs.asm
 --- gcc-14.2.0-orig/libgcc/config/tms9900/lib1funcs.asm	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/lib1funcs.asm	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,993 @@
@@ -8717,7 +8838,7 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/lib1funcs.asm gcc-14.2.0/libgcc/c
 +#endif
 +
 +
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/ltdf2.c gcc-14.2.0/libgcc/config/tms9900/ltdf2.c
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/ltdf2.c gcc-14.2.0/libgcc/config/tms9900/ltdf2.c
 --- gcc-14.2.0-orig/libgcc/config/tms9900/ltdf2.c	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/ltdf2.c	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,9 @@
@@ -8730,7 +8851,7 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/ltdf2.c gcc-14.2.0/libgcc/config/
 +int __ltdf2 (double a, double b) {
 +   return d_compare (a, b); 
 +}
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/math_private.h gcc-14.2.0/libgcc/config/tms9900/math_private.h
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/math_private.h gcc-14.2.0/libgcc/config/tms9900/math_private.h
 --- gcc-14.2.0-orig/libgcc/config/tms9900/math_private.h	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/math_private.h	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,10 @@
@@ -8744,7 +8865,7 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/math_private.h gcc-14.2.0/libgcc/
 +int d_compare (double a, double b);
 +
 +#endif
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/nedf2.c gcc-14.2.0/libgcc/config/tms9900/nedf2.c
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/nedf2.c gcc-14.2.0/libgcc/config/tms9900/nedf2.c
 --- gcc-14.2.0-orig/libgcc/config/tms9900/nedf2.c	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config/tms9900/nedf2.c	2026-11-21 21:03:59.805043378 +0000
 @@ -0,0 +1,6 @@
@@ -8754,10 +8875,10 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/nedf2.c gcc-14.2.0/libgcc/config/
 +int __nedf2 (double a, double b) {
 +   return __eqdf2 (a, b);
 +}
-diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/t-tms9900 gcc-14.2.0/libgcc/config/tms9900/t-tms9900
+diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/t-tms9900 gcc-14.2.0/libgcc/config/tms9900/t-tms9900
 --- gcc-14.2.0-orig/libgcc/config/tms9900/t-tms9900	2026-11-21 21:03:59.801043366 +0000
-+++ gcc-14.2.0/libgcc/config/tms9900/t-tms9900	2026-11-21 21:03:59.805043378 +0000
-@@ -0,0 +1,80 @@
++++ gcc-14.2.0/libgcc/config/tms9900/t-tms9900	2026-12-26 16:04:14.517029702 +0000
+@@ -0,0 +1,82 @@
 +# Copyright (C) 1995-2023 Free Software Foundation, Inc.
 +#
 +# This file is part of GCC.
@@ -8834,11 +8955,13 @@ diff -ru gcc-14.2.0-orig/libgcc/config/tms9900/t-tms9900 gcc-14.2.0/libgcc/confi
 + $(srcdir)/config/tms9900/gedf2.c \
 + $(srcdir)/config/tms9900/gtdf2.c \
 + $(srcdir)/config/tms9900/ledf2.c \
-+ $(srcdir)/config/tms9900/ltdf2.c
++ $(srcdir)/config/tms9900/ltdf2.c \
++ $(srcdir)/config/tms9900/floatsidf.c \
++ $(srcdir)/config/tms9900/floatunsidf.c
 +
 +# Tell make where to find headers for above
 +LIBGCC2_INCLUDES += -I$(srcdir)/config/tms9900
-diff -ru gcc-14.2.0-orig/libgcc/config.host gcc-14.2.0/libgcc/config.host
+diff -ruN gcc-14.2.0-orig/libgcc/config.host gcc-14.2.0/libgcc/config.host
 --- gcc-14.2.0-orig/libgcc/config.host	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/libgcc/config.host	2026-11-21 21:03:59.805043378 +0000
 @@ -218,6 +218,9 @@

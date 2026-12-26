@@ -3,17 +3,6 @@ tms9900-gcc: deferred work
 Tasks identified but deliberately deferred, out of scope of the work that
 surfaced them. See [DEVLOG.md](DEVLOG.md) for implementation background.
 
-- **Implement `__floatsidf`/`__floatunsidf` (int/unsigned-to-double
-  conversion) in libgcc.** Not currently defined anywhere in this target's
-  `libgcc.a`, even though other libgcc conversion helpers reference them.
-  This means any user program doing a plain `double x = some_int;`
-  (completely independent of varargs or any other fix) fails to link with
-  `undefined reference to '__floatsidf'`. Also blocks adding a real,
-  linked/run unit test for the gcc patch 2.2 real.cc fix (currently only
-  covered by the compile-only `test/compileonly_decimal_double_cmp.c`).
-  Needs implementing against this target's radix-100 double format (see
-  `libgcc/config/tms9900/double.c` and friends).
-
 - **Investigate the true upstream root cause of the varargs compensation
   bug** (gcc patch 2.2). The committed fix (`tms9900_frame_pointer_required()`
   in tms9900.cc) is verified working, but sidesteps rather than fixes the
@@ -44,3 +33,28 @@ surfaced them. See [DEVLOG.md](DEVLOG.md) for implementation background.
   optimization that only fires at `-O2`. `test/test_subreg_swap.c` fails
   at `-O2` for this reason; it passes at `-O0` and `-Os`. Not yet root
   caused.
+
+- **At `-O1`, `__floatsidf` loses track of which half of a register holds
+  which byte when negating a double's exponent in place, for any negative
+  input.** Found while testing the submitted `floatsidf.c`/`floatunsidf.c`
+  (gcc patch 2.2). A third instance of the same general class of bug as
+  the two above (byte-store-to-word-op combine), but with its own
+  trigger -- see DEVLOG.md. Doesn't reach the shipped library (libgcc
+  always builds at `-Os`) and is worked around locally with
+  `__attribute__((optimize("Os")))`, so low priority, but all three might
+  share a fixable root cause in the same combine/peephole pass.
+
+- **Add a real, linked/run unit test for the gcc patch 2.2 `real.cc` fix**
+  (currently only covered by the compile-only
+  `test/compileonly_decimal_double_cmp.c`). Blocked on `__floatsidf` until
+  now; unblocked now that it's implemented.
+
+- **At `-Os`, a digit-indexing rewrite of `__floatunsidf` that read each
+  digit on demand via repeated division (instead of building an array
+  once) produced wrong results for several 32-bit-only values, and the
+  bug disappeared when diagnostic globals were added.** Found and worked
+  around while implementing `__floatunsidf` (gcc patch 2.2) -- see
+  DEVLOG.md. Not the version that shipped (the simpler array-based one
+  doesn't reproduce it), so low priority, but worth keeping in mind if
+  this backend ever needs to inline a small helper called twice per loop
+  iteration against a lookup table again.
