@@ -78,9 +78,8 @@ wrong place even after the PR #74 fix, independent of it. Setting the
 macro to `0` moves the table into `.rodata`, which this target already
 addresses correctly elsewhere.
 
-This macro is also `1` in gcc-4.4.0 (1.x) and gcc-13.2.0, so the same
-latent defect likely affects those builds too -- not fixed there, see
-TODO.md.
+This macro is also `1` in gcc-4.4.0 (1.x), so the same latent defect
+likely affects that build too -- not fixed there, see TODO.md.
 
 ### A struct's char field can be stored as zero, or another field's old value (-O1/-Os)
 
