@@ -3,7 +3,7 @@
 build
 dev
 gccdump.*
-deb/opt
+deb*/*/opt
 *.deb
 test/*.i
 test/*.s
