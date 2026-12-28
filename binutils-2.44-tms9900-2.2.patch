@@ -1,6 +1,6 @@
-diff -ru binutils-2.44-orig/bfd/archures.c binutils-2.44/bfd/archures.c
---- binutils-2.44-orig/bfd/archures.c	2026-08-20 10:23:02.017777587 +0100
-+++ binutils-2.44/bfd/archures.c	2026-08-20 10:23:02.053777668 +0100
+diff -ruN binutils-2.44-orig/bfd/archures.c binutils-2.44/bfd/archures.c
+--- binutils-2.44-orig/bfd/archures.c	2026-11-21 21:03:59.769043275 +0000
++++ binutils-2.44/bfd/archures.c	2026-11-21 21:03:59.781043309 +0000
 @@ -574,6 +574,8 @@
  .#define bfd_mach_amdgcn_gfx1100 0x041
  .#define bfd_mach_amdgcn_gfx1101 0x046
@@ -26,9 +26,9 @@ diff -ru binutils-2.44-orig/bfd/archures.c binutils-2.44/bfd/archures.c
      &bfd_v850_arch,
      &bfd_v850_rh850_arch,
      &bfd_vax_arch,
-diff -ru binutils-2.44-orig/bfd/bfd-in2.h binutils-2.44/bfd/bfd-in2.h
---- binutils-2.44-orig/bfd/bfd-in2.h	2026-08-20 10:23:02.021777596 +0100
-+++ binutils-2.44/bfd/bfd-in2.h	2026-08-20 10:23:02.057777677 +0100
+diff -ruN binutils-2.44-orig/bfd/bfd-in2.h binutils-2.44/bfd/bfd-in2.h
+--- binutils-2.44-orig/bfd/bfd-in2.h	2026-11-21 21:03:59.769043275 +0000
++++ binutils-2.44/bfd/bfd-in2.h	2026-11-21 21:03:59.781043309 +0000
 @@ -1842,6 +1842,8 @@
  #define bfd_mach_amdgcn_gfx1100 0x041
  #define bfd_mach_amdgcn_gfx1101 0x046
@@ -38,9 +38,9 @@ diff -ru binutils-2.44-orig/bfd/bfd-in2.h binutils-2.44/bfd/bfd-in2.h
    bfd_arch_last
    };
  
-diff -ru binutils-2.44-orig/bfd/config.bfd binutils-2.44/bfd/config.bfd
---- binutils-2.44-orig/bfd/config.bfd	2026-08-20 10:23:02.021777596 +0100
-+++ binutils-2.44/bfd/config.bfd	2026-08-20 10:23:02.057777677 +0100
+diff -ruN binutils-2.44-orig/bfd/config.bfd binutils-2.44/bfd/config.bfd
+--- binutils-2.44-orig/bfd/config.bfd	2026-11-21 21:03:59.769043275 +0000
++++ binutils-2.44/bfd/config.bfd	2026-11-21 21:03:59.781043309 +0000
 @@ -219,6 +219,7 @@
  spu*)            targ_archs=bfd_spu_arch ;;
  tilegx*)	 targ_archs=bfd_tilegx_arch ;;
@@ -60,9 +60,9 @@ diff -ru binutils-2.44-orig/bfd/config.bfd binutils-2.44/bfd/config.bfd
    v850*-*-*)
      targ_defvec=v850_elf32_vec
      targ_selvecs="v800_elf32_vec"
-diff -ru binutils-2.44-orig/bfd/configure binutils-2.44/bfd/configure
---- binutils-2.44-orig/bfd/configure	2026-08-20 10:23:02.029777614 +0100
-+++ binutils-2.44/bfd/configure	2026-08-20 10:23:02.061777686 +0100
+diff -ruN binutils-2.44-orig/bfd/configure binutils-2.44/bfd/configure
+--- binutils-2.44-orig/bfd/configure	2026-11-21 21:03:59.773043286 +0000
++++ binutils-2.44/bfd/configure	2026-11-21 21:03:59.785043321 +0000
 @@ -16062,6 +16062,7 @@
      tilegx_elf64_be_vec)	 tb="$tb elf64-tilegx.lo elfxx-tilegx.lo elf64.lo $elf" ; target_size=64 ;;
      tilegx_elf64_le_vec)	 tb="$tb elf64-tilegx.lo elfxx-tilegx.lo elf64.lo $elf" ; target_size=64 ;;
@@ -71,9 +71,9 @@ diff -ru binutils-2.44-orig/bfd/configure binutils-2.44/bfd/configure
      v800_elf32_vec)		 tb="$tb elf32-v850.lo elf32.lo $elf" ;;
      v850_elf32_vec)		 tb="$tb elf32-v850.lo elf32.lo $elf" ;;
      vax_aout_1knbsd_vec)	 tb="$tb vax1knetbsd.lo aout32.lo" ;;
-diff -ru binutils-2.44-orig/bfd/configure.ac binutils-2.44/bfd/configure.ac
---- binutils-2.44-orig/bfd/configure.ac	2026-08-20 10:23:02.029777614 +0100
-+++ binutils-2.44/bfd/configure.ac	2026-08-20 10:23:02.061777686 +0100
+diff -ruN binutils-2.44-orig/bfd/configure.ac binutils-2.44/bfd/configure.ac
+--- binutils-2.44-orig/bfd/configure.ac	2026-11-21 21:03:59.773043286 +0000
++++ binutils-2.44/bfd/configure.ac	2026-11-21 21:03:59.785043321 +0000
 @@ -648,6 +648,7 @@
      tilegx_elf64_be_vec)	 tb="$tb elf64-tilegx.lo elfxx-tilegx.lo elf64.lo $elf" ; target_size=64 ;;
      tilegx_elf64_le_vec)	 tb="$tb elf64-tilegx.lo elfxx-tilegx.lo elf64.lo $elf" ; target_size=64 ;;
@@ -82,9 +82,9 @@ diff -ru binutils-2.44-orig/bfd/configure.ac binutils-2.44/bfd/configure.ac
      v800_elf32_vec)		 tb="$tb elf32-v850.lo elf32.lo $elf" ;;
      v850_elf32_vec)		 tb="$tb elf32-v850.lo elf32.lo $elf" ;;
      vax_aout_1knbsd_vec)	 tb="$tb vax1knetbsd.lo aout32.lo" ;;
-diff -ru binutils-2.44-orig/bfd/cpu-tms9900.c binutils-2.44/bfd/cpu-tms9900.c
---- binutils-2.44-orig/bfd/cpu-tms9900.c	2026-08-20 10:23:02.029777614 +0100
-+++ binutils-2.44/bfd/cpu-tms9900.c	2026-08-20 10:23:02.061777686 +0100
+diff -ruN binutils-2.44-orig/bfd/cpu-tms9900.c binutils-2.44/bfd/cpu-tms9900.c
+--- binutils-2.44-orig/bfd/cpu-tms9900.c	2026-11-21 21:03:59.773043286 +0000
++++ binutils-2.44/bfd/cpu-tms9900.c	2026-11-21 21:03:59.785043321 +0000
 @@ -0,0 +1,59 @@
 +/* BFD library support routines for the TMS9900 architecture.
 +   Copyright 2009 Eric Welser
@@ -145,9 +145,9 @@ diff -ru binutils-2.44-orig/bfd/cpu-tms9900.c binutils-2.44/bfd/cpu-tms9900.c
 +  NULL,                  /* Next record */
 +  0                      /* Maximum offset of a reloc from the start of an insn */
 +};
-diff -ru binutils-2.44-orig/bfd/elf32-tms9900.c binutils-2.44/bfd/elf32-tms9900.c
---- binutils-2.44-orig/bfd/elf32-tms9900.c	2026-11-16 16:45:07.014302197 -0600
-+++ binutils-2.44/bfd/elf32-tms9900.c	2026-11-16 16:45:07.018302082 -0600
+diff -ruN binutils-2.44-orig/bfd/elf32-tms9900.c binutils-2.44/bfd/elf32-tms9900.c
+--- binutils-2.44-orig/bfd/elf32-tms9900.c	2026-11-21 21:03:59.773043286 +0000
++++ binutils-2.44/bfd/elf32-tms9900.c	2026-12-15 10:34:51.879755922 +0000
 @@ -0,0 +1,327 @@
 +#include "sysdep.h"
 +#include "bfd.h"
@@ -476,9 +476,9 @@ diff -ru binutils-2.44-orig/bfd/elf32-tms9900.c binutils-2.44/bfd/elf32-tms9900.
 +#define elf_backend_rela_normal               1
 +
 +#include "elf32-target.h"
-diff -ru binutils-2.44-orig/bfd/Makefile.am binutils-2.44/bfd/Makefile.am
---- binutils-2.44-orig/bfd/Makefile.am	2026-08-20 10:23:02.013777579 +0100
-+++ binutils-2.44/bfd/Makefile.am	2026-08-20 10:23:02.049777659 +0100
+diff -ruN binutils-2.44-orig/bfd/Makefile.am binutils-2.44/bfd/Makefile.am
+--- binutils-2.44-orig/bfd/Makefile.am	2026-11-21 21:03:59.769043275 +0000
++++ binutils-2.44/bfd/Makefile.am	2026-11-21 21:03:59.781043309 +0000
 @@ -345,6 +345,7 @@
  	elf32-tic6x.lo \
  	elf32-tilegx.lo \
@@ -495,9 +495,9 @@ diff -ru binutils-2.44-orig/bfd/Makefile.am binutils-2.44/bfd/Makefile.am
  	elf32-v850.c \
  	elf32-vax.c \
  	elf32-visium.c \
-diff -ru binutils-2.44-orig/bfd/Makefile.in binutils-2.44/bfd/Makefile.in
---- binutils-2.44-orig/bfd/Makefile.in	2026-08-20 10:23:02.017777587 +0100
-+++ binutils-2.44/bfd/Makefile.in	2026-08-20 10:23:02.049777659 +0100
+diff -ruN binutils-2.44-orig/bfd/Makefile.in binutils-2.44/bfd/Makefile.in
+--- binutils-2.44-orig/bfd/Makefile.in	2026-11-21 21:03:59.769043275 +0000
++++ binutils-2.44/bfd/Makefile.in	2026-11-21 21:03:59.781043309 +0000
 @@ -812,6 +812,7 @@
  	elf32-tic6x.lo \
  	elf32-tilegx.lo \
@@ -514,9 +514,9 @@ diff -ru binutils-2.44-orig/bfd/Makefile.in binutils-2.44/bfd/Makefile.in
  	elf32-v850.c \
  	elf32-vax.c \
  	elf32-visium.c \
-diff -ru binutils-2.44-orig/bfd/targets.c binutils-2.44/bfd/targets.c
---- binutils-2.44-orig/bfd/targets.c	2026-08-20 10:23:02.033777623 +0100
-+++ binutils-2.44/bfd/targets.c	2026-08-20 10:23:02.061777686 +0100
+diff -ruN binutils-2.44-orig/bfd/targets.c binutils-2.44/bfd/targets.c
+--- binutils-2.44-orig/bfd/targets.c	2026-11-21 21:03:59.773043286 +0000
++++ binutils-2.44/bfd/targets.c	2026-11-21 21:03:59.785043321 +0000
 @@ -926,6 +926,7 @@
  extern const bfd_target tilegx_elf64_be_vec;
  extern const bfd_target tilegx_elf64_le_vec;
@@ -533,9 +533,9 @@ diff -ru binutils-2.44-orig/bfd/targets.c binutils-2.44/bfd/targets.c
  
  	&ft32_elf32_vec,
  
-diff -ru binutils-2.44-orig/binutils/readelf.c binutils-2.44/binutils/readelf.c
---- binutils-2.44-orig/binutils/readelf.c	2026-08-20 10:23:02.037777632 +0100
-+++ binutils-2.44/binutils/readelf.c	2026-08-20 10:23:02.065777695 +0100
+diff -ruN binutils-2.44-orig/binutils/readelf.c binutils-2.44/binutils/readelf.c
+--- binutils-2.44-orig/binutils/readelf.c	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/binutils/readelf.c	2026-11-21 21:03:59.789043332 +0000
 @@ -159,6 +159,7 @@
  #include "elf/tic6x.h"
  #include "elf/tilegx.h"
@@ -563,9 +563,9 @@ diff -ru binutils-2.44-orig/binutils/readelf.c binutils-2.44/binutils/readelf.c
      case EM_ADAPTEVA_EPIPHANY:	return "Adapteva EPIPHANY";
      case EM_CYGNUS_FRV:		return "Fujitsu FR-V";
      case EM_S12Z:               return "Freescale S12Z";
-diff -ru binutils-2.44-orig/config.sub binutils-2.44/config.sub
---- binutils-2.44-orig/config.sub	2026-08-20 10:23:02.037777632 +0100
-+++ binutils-2.44/config.sub	2026-08-20 10:23:02.065777695 +0100
+diff -ruN binutils-2.44-orig/config.sub binutils-2.44/config.sub
+--- binutils-2.44-orig/config.sub	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/config.sub	2026-11-21 21:03:59.789043332 +0000
 @@ -1058,6 +1058,9 @@
  	pdp11-unknown)
  		vendor=dec
@@ -594,9 +594,9 @@ diff -ru binutils-2.44-orig/config.sub binutils-2.44/config.sub
  	*-dec | vax-*)
  		os=ultrix4.2
  		;;
-diff -ru binutils-2.44-orig/gas/app.c binutils-2.44/gas/app.c
---- binutils-2.44-orig/gas/app.c	2026-08-20 10:23:02.037777632 +0100
-+++ binutils-2.44/gas/app.c	2026-08-20 10:23:02.065777695 +0100
+diff -ruN binutils-2.44-orig/gas/app.c binutils-2.44/gas/app.c
+--- binutils-2.44-orig/gas/app.c	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/gas/app.c	2026-11-21 21:03:59.789043332 +0000
 @@ -738,6 +738,10 @@
  
  	    default:
@@ -608,9 +608,9 @@ diff -ru binutils-2.44-orig/gas/app.c binutils-2.44/gas/app.c
  	      as_warn (_("unknown escape '\\%c' in string; ignored"), ch);
  #endif
  	      break;
-diff -ru binutils-2.44-orig/gas/config/tc-tms9900.c binutils-2.44/gas/config/tc-tms9900.c
---- binutils-2.44-orig/gas/config/tc-tms9900.c	2026-08-20 10:23:02.037777632 +0100
-+++ binutils-2.44/gas/config/tc-tms9900.c	2026-08-20 10:23:02.065777695 +0100
+diff -ruN binutils-2.44-orig/gas/config/tc-tms9900.c binutils-2.44/gas/config/tc-tms9900.c
+--- binutils-2.44-orig/gas/config/tc-tms9900.c	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/gas/config/tc-tms9900.c	2026-11-21 21:03:59.789043332 +0000
 @@ -0,0 +1,1287 @@
 +/* tc-tms9900.c -- Assemble code for the Texas Instruments TMS9900
 +   Copyright 2009 Eric Welser
@@ -1899,9 +1899,9 @@ diff -ru binutils-2.44-orig/gas/config/tc-tms9900.c binutils-2.44/gas/config/tc-
 +  return reloc;
 +}
 +
-diff -ru binutils-2.44-orig/gas/config/tc-tms9900.h binutils-2.44/gas/config/tc-tms9900.h
---- binutils-2.44-orig/gas/config/tc-tms9900.h	2026-08-20 10:23:02.037777632 +0100
-+++ binutils-2.44/gas/config/tc-tms9900.h	2026-08-20 10:23:02.065777695 +0100
+diff -ruN binutils-2.44-orig/gas/config/tc-tms9900.h binutils-2.44/gas/config/tc-tms9900.h
+--- binutils-2.44-orig/gas/config/tc-tms9900.h	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/gas/config/tc-tms9900.h	2026-11-21 21:03:59.789043332 +0000
 @@ -0,0 +1,119 @@
 +/* this is tc-tms9900.h
 +   Copyright 2009 Eric Welser
@@ -2022,9 +2022,9 @@ diff -ru binutils-2.44-orig/gas/config/tc-tms9900.h binutils-2.44/gas/config/tc-
 +#define TC_IMPLICIT_LCOMM_ALIGNMENT(SIZE, P2VAR) (P2VAR) = 0
 +
 +#endif
-diff -ru binutils-2.44-orig/gas/configure.tgt binutils-2.44/gas/configure.tgt
---- binutils-2.44-orig/gas/configure.tgt	2026-08-20 10:23:02.041777641 +0100
-+++ binutils-2.44/gas/configure.tgt	2026-08-20 10:23:02.069777704 +0100
+diff -ruN binutils-2.44-orig/gas/configure.tgt binutils-2.44/gas/configure.tgt
+--- binutils-2.44-orig/gas/configure.tgt	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/gas/configure.tgt	2026-11-21 21:03:59.789043332 +0000
 @@ -112,6 +112,7 @@
    sparc*)		cpu_type=sparc arch=sparclite ;; # ??? See tc-sparc.c.
    tilegx*be)		cpu_type=tilegx endian=big ;;
@@ -2042,9 +2042,9 @@ diff -ru binutils-2.44-orig/gas/configure.tgt binutils-2.44/gas/configure.tgt
    v850*-*-*)				fmt=elf ;;
  
    vax-*-netbsdaout)			fmt=aout em=nbsd ;;
-diff -ru binutils-2.44-orig/include/elf/common.h binutils-2.44/include/elf/common.h
---- binutils-2.44-orig/include/elf/common.h	2026-08-20 10:23:02.041777641 +0100
-+++ binutils-2.44/include/elf/common.h	2026-08-20 10:23:02.069777704 +0100
+diff -ruN binutils-2.44-orig/include/elf/common.h binutils-2.44/include/elf/common.h
+--- binutils-2.44-orig/include/elf/common.h	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/include/elf/common.h	2026-11-21 21:03:59.789043332 +0000
 @@ -459,6 +459,8 @@
     architecture was derived.  */
  #define EM_CSKY_OLD		EM_MCORE
@@ -2054,9 +2054,9 @@ diff -ru binutils-2.44-orig/include/elf/common.h binutils-2.44/include/elf/commo
  /* See the above comment before you add a new EM_* value here.  */
  
  /* Values for e_version.  */
-diff -ru binutils-2.44-orig/include/elf/tms9900.h binutils-2.44/include/elf/tms9900.h
---- binutils-2.44-orig/include/elf/tms9900.h	2026-08-20 10:23:02.041777641 +0100
-+++ binutils-2.44/include/elf/tms9900.h	2026-08-20 10:23:02.081777731 +0100
+diff -ruN binutils-2.44-orig/include/elf/tms9900.h binutils-2.44/include/elf/tms9900.h
+--- binutils-2.44-orig/include/elf/tms9900.h	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/include/elf/tms9900.h	2026-11-21 21:03:59.789043332 +0000
 @@ -0,0 +1,32 @@
 +/* ix86 ELF support for BFD.
 +   Copyright 1998, 1999, 2000, 2002, 2004, 2005, 2006
@@ -2090,9 +2090,9 @@ diff -ru binutils-2.44-orig/include/elf/tms9900.h binutils-2.44/include/elf/tms9
 +END_RELOC_NUMBERS (R_TMS9900_max)
 +
 +#endif
-diff -ru binutils-2.44-orig/ld/configure.tgt binutils-2.44/ld/configure.tgt
---- binutils-2.44-orig/ld/configure.tgt	2026-08-20 10:23:02.041777641 +0100
-+++ binutils-2.44/ld/configure.tgt	2026-08-20 10:23:02.089777749 +0100
+diff -ruN binutils-2.44-orig/ld/configure.tgt binutils-2.44/ld/configure.tgt
+--- binutils-2.44-orig/ld/configure.tgt	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/ld/configure.tgt	2026-11-21 21:03:59.789043332 +0000
 @@ -985,6 +985,8 @@
  			;;
  tilepro-*-*)		targ_emul=elf32tilepro
@@ -2102,9 +2102,9 @@ diff -ru binutils-2.44-orig/ld/configure.tgt binutils-2.44/ld/configure.tgt
  v850*-*-*)		targ_emul=v850_rh850
  			targ_extra_emuls=v850
  			;;
-diff -ru binutils-2.44-orig/ld/emulparams/elf32tms9900.sh binutils-2.44/ld/emulparams/elf32tms9900.sh
---- binutils-2.44-orig/ld/emulparams/elf32tms9900.sh	2026-11-16 16:45:07.014302197 -0600
-+++ binutils-2.44/ld/emulparams/elf32tms9900.sh	2026-11-16 16:45:07.018302082 -0600
+diff -ruN binutils-2.44-orig/ld/emulparams/elf32tms9900.sh binutils-2.44/ld/emulparams/elf32tms9900.sh
+--- binutils-2.44-orig/ld/emulparams/elf32tms9900.sh	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/ld/emulparams/elf32tms9900.sh	2026-12-15 10:34:51.879755922 +0000
 @@ -0,0 +1,13 @@
 +SCRIPT_NAME=elf
 +TEMPLATE_NAME=elf
@@ -2119,9 +2119,9 @@ diff -ru binutils-2.44-orig/ld/emulparams/elf32tms9900.sh binutils-2.44/ld/emulp
 +# header.o's .text) must stay first, so place all plain .text input sections,
 +# in input order, at the start of the output .text before those.
 +TEXT_START_SYMBOLS='*(.text)'
-diff -ru binutils-2.44-orig/ld/scripttempl/tms9900.sc binutils-2.44/ld/scripttempl/tms9900.sc
---- binutils-2.44-orig/ld/scripttempl/tms9900.sc	2026-08-20 10:23:02.041777641 +0100
-+++ binutils-2.44/ld/scripttempl/tms9900.sc	2026-09-21 10:50:09.416544889 +0100
+diff -ruN binutils-2.44-orig/ld/scripttempl/tms9900.sc binutils-2.44/ld/scripttempl/tms9900.sc
+--- binutils-2.44-orig/ld/scripttempl/tms9900.sc	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/ld/scripttempl/tms9900.sc	2026-11-21 21:03:59.789043332 +0000
 @@ -0,0 +1,35 @@
 +if [ x${LD_FLAG} = x ]
 +then
@@ -2158,9 +2158,9 @@ diff -ru binutils-2.44-orig/ld/scripttempl/tms9900.sc binutils-2.44/ld/scripttem
 +	}
 +}
 +EOF
-diff -ru binutils-2.44-orig/opcodes/configure binutils-2.44/opcodes/configure
---- binutils-2.44-orig/opcodes/configure	2026-08-20 10:23:02.049777659 +0100
-+++ binutils-2.44/opcodes/configure	2026-08-20 10:23:02.093777758 +0100
+diff -ruN binutils-2.44-orig/opcodes/configure binutils-2.44/opcodes/configure
+--- binutils-2.44-orig/opcodes/configure	2026-11-21 21:03:59.781043309 +0000
++++ binutils-2.44/opcodes/configure	2026-11-21 21:03:59.793043343 +0000
 @@ -14519,6 +14519,7 @@
  	bfd_tic6x_arch)		ta="$ta tic6x-dis.lo" ;;
  	bfd_tilegx_arch)	ta="$ta tilegx-dis.lo tilegx-opc.lo" ;;
@@ -2169,9 +2169,9 @@ diff -ru binutils-2.44-orig/opcodes/configure binutils-2.44/opcodes/configure
  	bfd_v850_arch)		ta="$ta v850-opc.lo v850-dis.lo" ;;
  	bfd_v850e_arch)		ta="$ta v850-opc.lo v850-dis.lo" ;;
  	bfd_v850ea_arch)	ta="$ta v850-opc.lo v850-dis.lo" ;;
-diff -ru binutils-2.44-orig/opcodes/configure.ac binutils-2.44/opcodes/configure.ac
---- binutils-2.44-orig/opcodes/configure.ac	2026-08-20 10:23:02.049777659 +0100
-+++ binutils-2.44/opcodes/configure.ac	2026-08-20 10:23:02.093777758 +0100
+diff -ruN binutils-2.44-orig/opcodes/configure.ac binutils-2.44/opcodes/configure.ac
+--- binutils-2.44-orig/opcodes/configure.ac	2026-11-21 21:03:59.781043309 +0000
++++ binutils-2.44/opcodes/configure.ac	2026-11-21 21:03:59.793043343 +0000
 @@ -335,6 +335,7 @@
  	bfd_tic6x_arch)		ta="$ta tic6x-dis.lo" ;;
  	bfd_tilegx_arch)	ta="$ta tilegx-dis.lo tilegx-opc.lo" ;;
@@ -2180,9 +2180,9 @@ diff -ru binutils-2.44-orig/opcodes/configure.ac binutils-2.44/opcodes/configure
  	bfd_v850_arch)		ta="$ta v850-opc.lo v850-dis.lo" ;;
  	bfd_v850e_arch)		ta="$ta v850-opc.lo v850-dis.lo" ;;
  	bfd_v850ea_arch)	ta="$ta v850-opc.lo v850-dis.lo" ;;
-diff -ru binutils-2.44-orig/opcodes/disassemble.c binutils-2.44/opcodes/disassemble.c
---- binutils-2.44-orig/opcodes/disassemble.c	2026-08-20 10:23:02.049777659 +0100
-+++ binutils-2.44/opcodes/disassemble.c	2026-08-20 10:23:02.093777758 +0100
+diff -ruN binutils-2.44-orig/opcodes/disassemble.c binutils-2.44/opcodes/disassemble.c
+--- binutils-2.44-orig/opcodes/disassemble.c	2026-11-21 21:03:59.781043309 +0000
++++ binutils-2.44/opcodes/disassemble.c	2026-11-21 21:03:59.793043343 +0000
 @@ -93,6 +93,7 @@
  #define ARCH_tic54x
  #define ARCH_tic6x
@@ -2203,9 +2203,9 @@ diff -ru binutils-2.44-orig/opcodes/disassemble.c binutils-2.44/opcodes/disassem
  #ifdef ARCH_v850
      case bfd_arch_v850:
      case bfd_arch_v850_rh850:
-diff -ru binutils-2.44-orig/opcodes/disassemble.h binutils-2.44/opcodes/disassemble.h
---- binutils-2.44-orig/opcodes/disassemble.h	2026-08-20 10:23:02.049777659 +0100
-+++ binutils-2.44/opcodes/disassemble.h	2026-08-20 10:23:02.093777758 +0100
+diff -ruN binutils-2.44-orig/opcodes/disassemble.h binutils-2.44/opcodes/disassemble.h
+--- binutils-2.44-orig/opcodes/disassemble.h	2026-11-21 21:03:59.781043309 +0000
++++ binutils-2.44/opcodes/disassemble.h	2026-11-21 21:03:59.793043343 +0000
 @@ -88,6 +88,7 @@
  extern int print_insn_tic6x		(bfd_vma, disassemble_info *);
  extern int print_insn_tilegx		(bfd_vma, disassemble_info *);
@@ -2214,9 +2214,9 @@ diff -ru binutils-2.44-orig/opcodes/disassemble.h binutils-2.44/opcodes/disassem
  extern int print_insn_v850		(bfd_vma, disassemble_info *);
  extern int print_insn_vax		(bfd_vma, disassemble_info *);
  extern int print_insn_visium		(bfd_vma, disassemble_info *);
-diff -ru binutils-2.44-orig/opcodes/Makefile.am binutils-2.44/opcodes/Makefile.am
---- binutils-2.44-orig/opcodes/Makefile.am	2026-08-20 10:23:02.041777641 +0100
-+++ binutils-2.44/opcodes/Makefile.am	2026-08-20 10:23:02.089777749 +0100
+diff -ruN binutils-2.44-orig/opcodes/Makefile.am binutils-2.44/opcodes/Makefile.am
+--- binutils-2.44-orig/opcodes/Makefile.am	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/opcodes/Makefile.am	2026-11-21 21:03:59.789043332 +0000
 @@ -248,6 +248,7 @@
  	tic6x-dis.c \
  	tilepro-dis.c \
@@ -2225,9 +2225,9 @@ diff -ru binutils-2.44-orig/opcodes/Makefile.am binutils-2.44/opcodes/Makefile.a
  	v850-dis.c \
  	v850-opc.c \
  	vax-dis.c \
-diff -ru binutils-2.44-orig/opcodes/Makefile.in binutils-2.44/opcodes/Makefile.in
---- binutils-2.44-orig/opcodes/Makefile.in	2026-08-20 10:23:02.041777641 +0100
-+++ binutils-2.44/opcodes/Makefile.in	2026-08-20 10:23:02.089777749 +0100
+diff -ruN binutils-2.44-orig/opcodes/Makefile.in binutils-2.44/opcodes/Makefile.in
+--- binutils-2.44-orig/opcodes/Makefile.in	2026-11-21 21:03:59.777043298 +0000
++++ binutils-2.44/opcodes/Makefile.in	2026-11-21 21:03:59.793043343 +0000
 @@ -651,6 +651,7 @@
  	tic6x-dis.c \
  	tilepro-dis.c \
@@ -2244,9 +2244,9 @@ diff -ru binutils-2.44-orig/opcodes/Makefile.in binutils-2.44/opcodes/Makefile.i
  @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/tilepro-opc.Plo@am__quote@
  @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/v850-dis.Plo@am__quote@
  @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/v850-opc.Plo@am__quote@
-diff -ru binutils-2.44-orig/opcodes/tms9900-dis.c binutils-2.44/opcodes/tms9900-dis.c
---- binutils-2.44-orig/opcodes/tms9900-dis.c	2026-08-20 10:23:02.049777659 +0100
-+++ binutils-2.44/opcodes/tms9900-dis.c	2026-08-20 10:23:02.093777758 +0100
+diff -ruN binutils-2.44-orig/opcodes/tms9900-dis.c binutils-2.44/opcodes/tms9900-dis.c
+--- binutils-2.44-orig/opcodes/tms9900-dis.c	2026-11-21 21:03:59.781043309 +0000
++++ binutils-2.44/opcodes/tms9900-dis.c	2026-11-21 21:03:59.793043343 +0000
 @@ -0,0 +1,389 @@
 +/* Print TMS9900 instructions
 +   Copyright 2009 Eric Welser
