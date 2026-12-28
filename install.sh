@@ -23,9 +23,10 @@ latest ()
 # Print error text if last command failed
 check_result ()
 {
-  if [ $? -ne 0 ] ; then
+  rc=$?
+  if [ $rc -ne 0 ] ; then
     echo $1
-    exit
+    exit $rc
   fi
 }
 

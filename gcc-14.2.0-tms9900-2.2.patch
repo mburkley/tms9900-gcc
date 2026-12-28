@@ -1045,8 +1045,8 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/removed32bit.md gcc-14.2.0/gcc/conf
 +
 diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tms9900/tms9900.cc
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc	2026-11-21 21:03:59.801043366 +0000
-+++ gcc-14.2.0/gcc/config/tms9900/tms9900.cc	2026-12-28 14:51:02.027628491 +0000
-@@ -0,0 +1,1831 @@
++++ gcc-14.2.0/gcc/config/tms9900/tms9900.cc	2026-12-28 15:21:52.031068736 +0000
+@@ -0,0 +1,1752 @@
 +/* Subroutines for insn-output.c for TMS9900.
 +   Copyright (C) 1987, 1994, 1995, 1997, 1998, 1999, 2000, 2001, 2002,
 +   2004, 2005, 2006, 2007, 2008
@@ -1090,7 +1090,6 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tm
 +#include "output.h"
 +#include "insn-attr.h"
 +#include "recog.h"
-+#include "rtl-iter.h"
 +#include "expr.h"
 +#include "memmodel.h"
 +#include "df.h"
@@ -1145,7 +1144,6 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tm
 +
 +static bool tms9900_fixed_condition_code_regs (unsigned int *, unsigned int *);
 +static bool tms9900_truly_noop_truncation (poly_uint64, poly_uint64);
-+static bool tms9900_legitimate_combined_insn (rtx_insn *);
 +static bool tms9900_frame_pointer_required (void);
 +void override_options (void);
 +
@@ -1213,11 +1211,6 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tm
 +#undef TARGET_FIXED_CONDITION_CODE_REGS
 +#define TARGET_FIXED_CONDITION_CODE_REGS tms9900_fixed_condition_code_regs
 +
-+static bool tms9900_can_change_mode_class (machine_mode, machine_mode, reg_class_t);
-+#undef TARGET_CAN_CHANGE_MODE_CLASS
-+#define TARGET_CAN_CHANGE_MODE_CLASS tms9900_can_change_mode_class
-+#undef TARGET_LEGITIMATE_COMBINED_INSN
-+#define TARGET_LEGITIMATE_COMBINED_INSN tms9900_legitimate_combined_insn
 +#undef TARGET_TRULY_NOOP_TRUNCATION
 +#define TARGET_TRULY_NOOP_TRUNCATION tms9900_truly_noop_truncation
 +
@@ -2296,72 +2289,6 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tm
 +}
 +
 +
-+/* A byte lives in the high half of its register and the low half may hold
-+   anything.  Byte operations done with word instructions (ai, andi, ori,
-+   xor, inv, neg, abs) therefore set the status bits from all 16 bits, which
-+   is wrong for the byte result.  When INSN is the flag-setting (_cc) variant
-+   and the destination is a register, emit a MOVB of the register to itself,
-+   which sets the status bits from the byte. */
-+void
-+tms9900_qi_cc_fixup (rtx_insn *insn, rtx *operands)
-+{
-+  rtx pat = PATTERN (insn);
-+  if (GET_CODE (pat) != PARALLEL)
-+    return;
-+  rtx first = XVECEXP (pat, 0, 0);
-+  if (GET_CODE (first) == SET && REG_P (SET_DEST (first))
-+      && REGNO (SET_DEST (first)) == CC_REGNUM && REG_P (operands[0]))
-+    output_asm_insn ("movb %0, %0", operands);
-+}
-+
-+/* The REG_OFFSET-based subreg adjustments in tms9900_operand_subreg_offset
-+   predate TARGET_CAN_CHANGE_MODE_CLASS below and misfire on correct code
-+   once it is in place, so they are disabled. */
-+static const bool tms9900_legacy_subreg_fixups = false;
-+
-+/* Implement TARGET_CAN_CHANGE_MODE_CLASS.  A byte held in a register is in
-+   its HIGH half, while gcc takes (reg:QI N) to be the low part of
-+   (reg:HI N).  So a register may not be viewed in a mode of a different size
-+   when one of the modes is a single byte: such subregs are done in memory
-+   (where the byte offsets are right) or by a real truncate/extend. */
-+static bool
-+tms9900_can_change_mode_class (machine_mode from, machine_mode to, reg_class_t)
-+{
-+  if (GET_MODE_SIZE (from) == 1 || GET_MODE_SIZE (to) == 1)
-+    return known_eq (GET_MODE_SIZE (from), GET_MODE_SIZE (to));
-+  return true;
-+}
-+
-+/* Implement TARGET_LEGITIMATE_COMBINED_INSN.  Combine likes to replace
-+   (zero_extend:HI (reg:QI)) by the paradoxical (subreg:HI (reg:QI) 0) when
-+   the upper bits do not matter (eg ((int)c << 8)).  GCC assumes the QImode
-+   value is the low byte of that HImode view, but here a byte lives in the
-+   HIGH byte of its register, so after register allocation the HImode use
-+   reads the wrong half.  Refuse any combination that creates one. */
-+static bool
-+tms9900_legitimate_combined_insn (rtx_insn *insn)
-+{
-+  subrtx_iterator::array_type array;
-+  FOR_EACH_SUBRTX (iter, array, PATTERN (insn), ALL)
-+    {
-+      const_rtx x = *iter;
-+      if (GET_CODE (x) == SUBREG
-+          && paradoxical_subreg_p (x)
-+          && GET_MODE_SIZE (GET_MODE (SUBREG_REG (x))) == 1)
-+        return false;
-+      /* (subreg:QI (reg:HI) 1) is the low byte of the word, but once the
-+         register is allocated it becomes (reg:QI N), which means the HIGH
-+         byte here.  Keep combine from creating such narrowing subregs of
-+         registers; a real truncate (swpb) is used instead. */
-+      if (GET_CODE (x) == SUBREG
-+          && GET_MODE (x) == QImode
-+          && REG_P (SUBREG_REG (x))
-+          && GET_MODE_SIZE (GET_MODE (SUBREG_REG (x))) > 1)
-+        return false;
-+    }
-+  return true;
-+}
-+
 +/* On the TMS9900 a byte lives in the HIGH half of its register.  When combine
 + * removes a zero/sign extend it can leave a paradoxical (subreg:HI (reg:QI)),
 + * which reload replaces by a hard register carrying REG_OFFSET -1.  The byte is
@@ -2372,12 +2299,6 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tm
 + * (HImode: needs extending; QImode: +1 offset, a downgraded HImode). */
 +bool tms9900_operand_subreg_offset (rtx operand, int mode)
 +{
-+  /* TARGET_CAN_CHANGE_MODE_CLASS now keeps registers from being viewed in a
-+     mode of another size when one is a byte, so no register can arrive here
-+     with its byte in the wrong half.  The REG_OFFSET test below was only a
-+     heuristic and fires wrongly on correct code; keep it disabled. */
-+  if (!tms9900_legacy_subreg_fixups)
-+    return false;
 +  if (!REG_P (operand) || !REG_ATTRS (operand))
 +    return false;
 +
@@ -2880,8 +2801,8 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.cc gcc-14.2.0/gcc/config/tm
 +
 diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h gcc-14.2.0/gcc/config/tms9900/tms9900.h
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h	2026-11-21 21:03:59.801043366 +0000
-+++ gcc-14.2.0/gcc/config/tms9900/tms9900.h	2026-12-28 14:58:46.040496173 +0000
-@@ -0,0 +1,1305 @@
++++ gcc-14.2.0/gcc/config/tms9900/tms9900.h	2026-12-28 15:21:52.115068892 +0000
+@@ -0,0 +1,1303 @@
 +/* Definitions of target machine for GNU compiler.
 +   Texas Instruments TMS9900
 +   Copyright (C) 2009 Eric Welser
@@ -4047,9 +3968,7 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h gcc-14.2.0/gcc/config/tms
 +
 +/* Define if shifts truncate the shift count which implies one can omit
 +   a sign-extension or zero-extension of a shift count.  */
-+/* Not truncated: a byte lives in the high half of a register, so a QImode
-+   shift count is not the low bits of the register. */
-+#define SHIFT_COUNT_TRUNCATED	0
++#define SHIFT_COUNT_TRUNCATED	1
 +
 +/* Value is 1 if truncating an integer of INPREC bits to OUTPREC bits
 +   is done just by pretending it is already truncated.  */
@@ -4189,8 +4108,8 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.h gcc-14.2.0/gcc/config/tms
 +
 diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tms9900/tms9900.md
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md	2026-11-21 21:03:59.801043366 +0000
-+++ gcc-14.2.0/gcc/config/tms9900/tms9900.md	2026-12-28 14:50:45.827598034 +0000
-@@ -0,0 +1,2948 @@
++++ gcc-14.2.0/gcc/config/tms9900/tms9900.md	2026-12-28 15:21:52.047068766 +0000
+@@ -0,0 +1,2922 @@
 +;;- Machine description for the tms9900 for GNU C compiler
 +;; Copyright (C) 2010-2023 Free Software Foundation, Inc.
 +;; Contributed by Eric Welser and Mark Burkley (mark@burkley.net)
@@ -4639,7 +4558,6 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +      {
 +        output_asm_insn ("mov  %1, %0", operands);
 +        output_asm_insn ("swpb %0 ; movqi subreg truncate", operands);
-+        tms9900_qi_cc_fixup (insn, operands);
 +      }
 +      else
 +      {
@@ -4650,31 +4568,13 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +      return "";
 +    }
 +
-+    /* An HImode copy of a paradoxical (subreg:HI (reg:QI)): the byte is in
-+       the high half but the HImode value wants it in the low half. */
-+    if (<MODE>mode == HImode && REG_P (operands[1])
-+        && tms9900_operand_subreg_offset (operands[1], HImode))
-+    {
-+      if (REG_P (operands[0]))
-+      {
-+        output_asm_insn ("mov  %1, %0", operands);
-+        output_asm_insn ("sra  %0, 8 ; movhi subreg extend", operands);
-+      }
-+      else
-+      {
-+        output_asm_insn ("mov  %1, r0", operands);
-+        output_asm_insn ("sra  r0, 8 ; movhi subreg extend", operands);
-+        output_asm_insn ("mov  r0, %0", operands);
-+      }
-+      return "";
-+    }
-+
 +    return("mov<QHint:isfx> %1, %0");
 +  }
 +    ;; Alternative 0 grows to mov + swpb (+ movb via r0 for a memory destination)
 +  ;; when the QImode source register needs the subreg correction above.
 +  [(set_attr_alternative "length"
-+     [(const_int 8)
++     [(if_then_else (match_test "<MODE>mode == QImode")
++                    (const_int 6) (const_int 2))
 +      (const_int 4) (const_int 4) (const_int 6)])])
 +
 +;;-------------------------------------------------------------------
@@ -4947,14 +4847,12 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +    operands[1] = gen_lowpart (HImode, operands[1]);
 +    output_asm_insn ("mov  %1, %0", operands);
 +    output_asm_insn ("swpb %0", operands);
-+    tms9900_qi_cc_fixup (insn, operands);
 +    return "";
 +  }
-+  ;; Two instructions (mov + swpb), each with up to two extra address words,
-+  ;; plus a movb in the flag-setting variant.
++  ;; Two instructions (mov + swpb), each with up to two extra address words.
 +  [(set_attr_alternative "length"
 +     [(if_then_else (match_operand 0 "register_operand" "")
-+                    (const_int 6) (const_int 6))
++                    (const_int 4) (const_int 6))
 +      (const_int 10)])]
 +)
 +
@@ -4995,14 +4893,11 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +; why does the if_then_else use the same operator on CC?  Shouldn't it just be
 +; zero?
 +
-+;; The operands need real constraints: with empty ones the register
-+;; allocator never reloads them, and a spilled address register then turns
-+;; into an unencodable (mem (mem ...)) operand ("could not split insn").
 +(define_insn_and_split "*cbranch<mode>4_insn"
 +  [(set (pc)
 +        (if_then_else (match_operator 0 "ordered_comparison_operator"
-+                       [(match_operand:QHint 1 "general_operand" "rRQ")
-+                        (match_operand:QHint 2 "general_operand" "rRQi")])
++                       [(match_operand:QHint 1 "general_operand" "")
++                        (match_operand:QHint 2 "general_operand" "")])
 +                      (label_ref (match_operand 3 "" ""))
 +                      (pc)))]
 +  ""
@@ -5515,7 +5410,7 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +      if(val == 0)
 +        output_asm_insn("clr %0", operands);
 +      else if(val == 0xff00)
-+        do { tms9900_qi_cc_fixup (insn, operands); return ""; } while (0);
++        return("");
 +      else
 +      {
 +        operands[2] = GEN_INT(val);
@@ -5542,9 +5437,9 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +      output_asm_insn("inv  r0", operands);
 +      output_asm_insn("szcb r0, %0", operands);
 +    }
-+    do { tms9900_qi_cc_fixup (insn, operands); return ""; } while (0);
++    return("");
 +  }
-+  [(set_attr "length" "8,10,10,12,6,6,8,10")])
++  [(set_attr "length" "6,8,8,10,4,4,6,8")])
 +
 +(define_insn "*andnotqi"
 +  [(set (match_operand:QI 0 "nonimmediate_operand" "=rR>,rR>,Q,Q")
@@ -5617,15 +5512,15 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +      args[1] = GEN_INT(val);
 +      /* AND const value and register */
 +      if(val == 0)
-+        do { tms9900_qi_cc_fixup (insn, operands); return ""; } while (0);
++        return("");
 +      else if(val == 0xff00)
 +        output_asm_insn("seto %0", args);
 +      else
 +        output_asm_insn("ori  %0, %1", args);
 +    }
-+    do { tms9900_qi_cc_fixup (insn, operands); return ""; } while (0);
++    return("");
 +  }
-+  [(set_attr "length" "4,6,6,8,6")])
++  [(set_attr "length" "2,4,4,6,4")])
 +
 +
 +;;-------------------------------------------------------------------
@@ -5659,9 +5554,9 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +  ""
 +  {
 +    tms9900_debug_operands ("xorqi3", operands, 3);
-+    do { output_asm_insn ("xor  %2, %0", operands); tms9900_qi_cc_fixup (insn, operands); return ""; } while (0);
++    return "xor  %2, %0";
 +  }
-+  [(set_attr "length" "4")])
++  [(set_attr "length" "2")])
 +
 +
 +;;-------------------------------------------------------------------
@@ -5689,9 +5584,9 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +  ""
 +  {
 +    tms9900_debug_operands ("one_cmplqi2", operands, 3);
-+    do { output_asm_insn ("inv  %0", operands); tms9900_qi_cc_fixup (insn, operands); return ""; } while (0);
++    return "inv  %0";
 +  }
-+  [(set_attr "length" "4")])
++  [(set_attr "length" "2")])
 +
 +
 +;;-------------------------------------------------------------------
@@ -5750,11 +5645,11 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +  if (GET_CODE (operands[2]) == CONST_INT)
 +    {
 +      operands[2] = GEN_INT(INTVAL(operands[2]) * 256);
-+      do { output_asm_insn ("ai   %0, %2", operands); tms9900_qi_cc_fixup (insn, operands); return ""; } while (0);
++      return("ai   %0, %2");
 +    }
-+  do { output_asm_insn ("ab   %2, %0", operands); tms9900_qi_cc_fixup (insn, operands); return ""; } while (0);
++  return("ab   %2, %0");
 +  }
-+  [(set_attr "length" "4,6,6,8,6")])
++  [(set_attr "length" "2,4,4,6,4")])
 +
 +
 +;;-------------------------------------------------------------------
@@ -5830,12 +5725,11 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +    else
 +    {
 +      output_asm_insn("sb   %1, %0",operands);
-+      output_asm_insn("andi %0, >FF00",operands);
 +      output_asm_insn("neg  %0",operands);
 +    }
-+    do { tms9900_qi_cc_fixup (insn, operands); return ""; } while (0);
++    return("");
 +  }
-+  [(set_attr "length" "4,6,6,8,10,12,14,16")])
++  [(set_attr "length" "2,4,4,6, 4,6,8,10")])
 +
 +
 +;;-------------------------------------------------------------------
@@ -6277,11 +6171,10 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +  ""
 +  {
 +    tms9900_debug_operands ("absqi2", operands, 2);
-+    output_asm_insn ("andi %0, >FF00", operands);
 +    output_asm_insn ("abs  %0", operands);
-+    do { tms9900_qi_cc_fixup (insn, operands); return ""; } while (0);
++    return("");
 +  }
-+  [(set_attr "length" "8")])
++  [(set_attr "length" "2")])
 +
 +
 +;;-------------------------------------------------------------------
@@ -6312,9 +6205,9 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.md gcc-14.2.0/gcc/config/tm
 +    tms9900_debug_operands ("negqi2", operands, 2);
 +    output_asm_insn("andi %0, 0xFF00", operands);
 +    output_asm_insn("neg  %0", operands);
-+    do { tms9900_qi_cc_fixup (insn, operands); return ""; } while (0);
++    return("");
 +  }
-+  [(set_attr "length" "8")])
++  [(set_attr "length" "6")])
 +
 +
 +;;-------------------------------------------------------------------
@@ -7182,8 +7075,8 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900.opt.urls gcc-14.2.0/gcc/con
 +; skipping UrlSuffix for 'mti99-float' due to finding no URLs
 diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900-protos.h gcc-14.2.0/gcc/config/tms9900/tms9900-protos.h
 --- gcc-14.2.0-orig/gcc/config/tms9900/tms9900-protos.h	2026-11-21 21:03:59.801043366 +0000
-+++ gcc-14.2.0/gcc/config/tms9900/tms9900-protos.h	2026-12-28 14:50:45.827598034 +0000
-@@ -0,0 +1,55 @@
++++ gcc-14.2.0/gcc/config/tms9900/tms9900-protos.h	2026-12-28 15:21:52.031068736 +0000
+@@ -0,0 +1,54 @@
 +/* Definitions of target machine for GNU compiler, for the TMS9900
 +   Copyright (C) 2000-2023 Free Software Foundation, Inc.
 +   Contributed by Eric Welser and Mark Burkley (mark@burkley.net)
@@ -7238,7 +7131,6 @@ diff -ruN gcc-14.2.0-orig/gcc/config/tms9900/tms9900-protos.h gcc-14.2.0/gcc/con
 +extern void tms9900_inline_debug (const char *fmt,...);
 +extern void tms9900_debug_operands (const char *name, rtx ops[], int count);
 +extern rtx tms9900_fixup_call_target (rtx);
-+extern void tms9900_qi_cc_fixup (rtx_insn *, rtx *);
 diff -ruN gcc-14.2.0-orig/gcc/config.gcc gcc-14.2.0/gcc/config.gcc
 --- gcc-14.2.0-orig/gcc/config.gcc	2026-11-21 21:03:59.801043366 +0000
 +++ gcc-14.2.0/gcc/config.gcc	2026-11-21 21:03:59.805043378 +0000
@@ -7286,13 +7178,13 @@ diff -ruN gcc-14.2.0-orig/gcc/cppbuiltin.cc gcc-14.2.0/gcc/cppbuiltin.cc
  
 diff -ruN gcc-14.2.0-orig/gcc/DATESTAMP gcc-14.2.0/gcc/DATESTAMP
 --- gcc-14.2.0-orig/gcc/DATESTAMP	2026-11-21 21:03:59.797043355 +0000
-+++ gcc-14.2.0/gcc/DATESTAMP	2026-12-28 15:04:36.037146542 +0000
++++ gcc-14.2.0/gcc/DATESTAMP	2026-12-28 15:22:11.691105198 +0000
 @@ -1 +1 @@
 -20240801
 +20261228
 diff -ruN gcc-14.2.0-orig/gcc/DEV-PHASE gcc-14.2.0/gcc/DEV-PHASE
 --- gcc-14.2.0-orig/gcc/DEV-PHASE	2026-11-21 21:03:59.797043355 +0000
-+++ gcc-14.2.0/gcc/DEV-PHASE	2026-12-28 15:04:36.037146542 +0000
++++ gcc-14.2.0/gcc/DEV-PHASE	2026-12-28 15:22:11.691105198 +0000
 @@ -0,0 +1 @@
 +TMS9900 patch
 diff -ruN gcc-14.2.0-orig/gcc/dfp.cc gcc-14.2.0/gcc/dfp.cc
@@ -7378,7 +7270,7 @@ diff -ruN gcc-14.2.0-orig/gcc/real.cc gcc-14.2.0/gcc/real.cc
  }
 diff -ruN gcc-14.2.0-orig/gcc/REVISION gcc-14.2.0/gcc/REVISION
 --- gcc-14.2.0-orig/gcc/REVISION	2026-11-21 21:03:59.797043355 +0000
-+++ gcc-14.2.0/gcc/REVISION	2026-12-28 15:04:36.037146542 +0000
++++ gcc-14.2.0/gcc/REVISION	2026-12-28 15:22:11.691105198 +0000
 @@ -0,0 +1 @@
 +2.2
 diff -ruN gcc-14.2.0-orig/libgcc/config/tms9900/atof.c gcc-14.2.0/libgcc/config/tms9900/atof.c
