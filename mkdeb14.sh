@@ -22,19 +22,19 @@ fi
 #  unique control file.  The distro is appended to the version number
 #  so we can have the same version package in different distros
 
-REVISION=`cat dev/gcc-4.4.0/gcc/REVISION`
-sed -i "s/Version: .*/Version: $REVISION~$DISTRO/g" deb/$ARCH/DEBIAN/control
+REVISION=`cat dev/gcc-14.2.0/gcc/REVISION`
+sed -i "s/Version: .*/Version: $REVISION~$DISTRO/g" deb14/$ARCH/DEBIAN/control
 
 echo cleaning...
-rm -r deb/$ARCH/opt
+rm -r deb14/$ARCH/opt
 echo copying files...
-mkdir -p deb/$ARCH/opt
-mkdir -p deb/$ARCH/opt/tms9900-gcc
-rsync -a $SOURCE/ deb/$ARCH/opt/tms9900-gcc
+mkdir -p deb14/$ARCH/opt
+mkdir -p deb14/$ARCH/opt/tms9900-gcc
+rsync -a $SOURCE/ deb14/$ARCH/opt/tms9900-gcc
 
-#  Build a package with the version and include the distro as part 
+#  Build a package with the version and include the distro as part
 #  of the version after a tilde (~).  This is to allow the same
 #  version of a package but for different distros to exist at the
 #  same time in the pool directory
 
-dpkg -b deb/$ARCH "tms9900-gcc_$REVISION~$DISTRO""_$ARCH.deb"
+dpkg -b deb14/$ARCH "tms9900-gcc_$REVISION~$DISTRO""_$ARCH.deb"
