@@ -19,8 +19,8 @@ echo "TMS9900 patch" > dev/$GCC_DIR/gcc/DEV-PHASE
 echo "$GCC_PATCH_VER" > dev/$GCC_DIR/gcc/REVISION
 
 cd dev
-diff -ru $GCC_DIR-orig $GCC_DIR | grep -v "Only in $GCC_DIR" > ../$GCC_DIR-tms9900-$GCC_PATCH_VER.patch
-diff -ru $BIN_DIR-orig $BIN_DIR | grep -v "Only in $BIN_DIR" > ../$BIN_DIR-tms9900-$BIN_PATCH_VER.patch
+diff -ruN $GCC_DIR-orig $GCC_DIR > ../$GCC_DIR-tms9900-$GCC_PATCH_VER.patch
+diff -ruN $BIN_DIR-orig $BIN_DIR > ../$BIN_DIR-tms9900-$BIN_PATCH_VER.patch
 cd ..
 
 echo Done.  Now run install.sh to build gcc

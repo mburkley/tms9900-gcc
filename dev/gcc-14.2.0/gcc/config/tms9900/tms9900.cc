@@ -97,6 +97,7 @@ tms9900_ok_for_sibcall (tree decl ATTRIBUTE_UNUSED, tree exp ATTRIBUTE_UNUSED);
 static bool tms9900_fixed_condition_code_regs (unsigned int *, unsigned int *);
 static bool tms9900_truly_noop_truncation (poly_uint64, poly_uint64);
 static bool tms9900_legitimate_combined_insn (rtx_insn *);
+static bool tms9900_frame_pointer_required (void);
 void override_options (void);
 
 static int tms9900_dwarf_label_counter;
@@ -170,6 +171,31 @@ static bool tms9900_can_change_mode_class (machine_mode, machine_mode, reg_class
 #define TARGET_LEGITIMATE_COMBINED_INSN tms9900_legitimate_combined_insn
 #undef TARGET_TRULY_NOOP_TRUNCATION
 #define TARGET_TRULY_NOOP_TRUNCATION tms9900_truly_noop_truncation
+
+/* Force a real frame pointer (rather than addressing locals straight off
+   SP) whenever this function reserves any outgoing-argument stack space.
+   Without this, a function whose SP moves transiently around a call (our
+   "ai sp, -N ... store args ... bl ... ai sp, N" sequence for args that
+   overflow the argument registers, eg varargs) can have a local's address
+   computed via virtual-stack-vars *while* that transient -N adjustment is
+   in effect.  GCC is supposed to compensate such a reference for the
+   pending stack_pointer_delta, but for this target's non-ACCUMULATE-
+   OUTGOING-ARGS, SP-wobbles-per-call scheme, that compensation was found
+   to be silently dropped (first seen as a gcc-14 regression: sprintf(buf,
+   "%ld", _gl) passed the wrong address for buf, because the "+N" needed
+   to skip over the format string/vararg already written into that same
+   scratch area was omitted).  Keeping a stable frame pointer sidesteps
+   the whole class of bug, at the cost of 2 saved-register bytes, but only
+   for functions that actually need outgoing stack argument space -- the
+   common case of a call whose args all fit in registers is unaffected. */
+static bool
+tms9900_frame_pointer_required (void)
+{
+  return crtl->outgoing_args_size != 0;
+}
+
+#undef TARGET_FRAME_POINTER_REQUIRED
+#define TARGET_FRAME_POINTER_REQUIRED tms9900_frame_pointer_required
 
 /* The old OVERRIDE_OPTIONS target macro was removed upstream; this hook is
    its replacement.  Without it, override_options() (below) is never called,
@@ -1328,6 +1354,46 @@ bool tms9900_operand_subreg_offset (rtx operand, int mode)
     }
 
   return true;
+}
+
+/* tms9900_operand_subreg_offset's QImode case relies on REG_ATTRS->offset,
+ * which belongs to the (possibly shared) register rtx, not to a specific
+ * point in the insn stream -- it can still say "offset 1" on a register
+ * whose value a trunchiqi2 has since moved into place with an in-place
+ * swpb.  Without this check that stale offset causes a second, cancelling
+ * correction: the register gets swapped, truncated, and swapped back to its
+ * original (untruncated) byte.
+ *
+ * Return true if OPERAND's hard register was most recently defined, before
+ * INSN, by an in-place QImode truncation (trunchiqi2) -- i.e. its byte is
+ * already correctly positioned and OPERAND needs no further correction. */
+bool
+tms9900_subreg_already_truncated (rtx_insn *insn, rtx operand)
+{
+  unsigned int regno = REGNO (operand);
+  rtx_insn *prev;
+
+  for (prev = PREV_INSN (insn); prev; prev = PREV_INSN (prev))
+    {
+      if (!NONDEBUG_INSN_P (prev))
+        {
+          if (LABEL_P (prev) || CALL_P (prev))
+            return false;
+          continue;
+        }
+
+      rtx pat = PATTERN (prev);
+      if (GET_CODE (pat) != SET)
+        return false;
+
+      rtx dest = SET_DEST (pat);
+      if (!REG_P (dest) || REGNO (dest) != regno)
+        continue;
+
+      return GET_CODE (SET_SRC (pat)) == TRUNCATE && GET_MODE (dest) == QImode;
+    }
+
+  return false;
 }
 
 /* If *OP needs correcting (see above) emit the instruction to move the byte

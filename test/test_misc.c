@@ -63,6 +63,40 @@ void t_stack_func_arg_large (void)
     stack_func_arg (15, 986, 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377);
 }
 
+/*  Bug: a variadic call's FIRST named parameter ("buf" below) can be passed
+ *  in a register, while the LAST named parameter before "..." ("tag") is
+ *  always forced onto the stack (so va_arg has a contiguous stack region
+ *  to walk).  GCC lays that stack-forced argument into a scratch area
+ *  which sits in the frame right in front of any local array also being
+ *  passed by address, so computing "buf"'s address needs a "+N"
+ *  correction to skip over that scratch area.  At -O1 and above, with the
+ *  frame pointer omitted, that correction was silently dropped, so the
+ *  address passed for "buf" pointed at the scratch area instead of the
+ *  real local array -- any write through it landed in the wrong place.
+ *  Fixed by tms9900_frame_pointer_required() in tms9900.cc, which now
+ *  keeps a real frame pointer for any function that reserves outgoing
+ *  stack argument space, matching how locals and that scratch area are
+ *  actually laid out relative to each other.  */
+static void stack_func_write_buf (char *buf, int tag, ...) __attribute__((noinline));
+static void stack_func_write_buf (char *buf, int tag, ...)
+{
+    buf[0] = (char) tag;
+}
+
+volatile int vararg_tag = 'Z';
+
+void t_vararg_buf_addr (void)
+{
+    volatile char buf[4];
+
+    buf[0] = 0;
+    buf[1] = 0;
+
+    stack_func_write_buf ((char *) buf, vararg_tag);
+
+    test_execute (__func__, buf[0] == 'Z' && buf[1] == 0);
+}
+
 void t_for_break(void)
 {
     int i;
@@ -312,6 +346,7 @@ TESTFUNC tests[] =
     t_version,
     t_stack_func_arg_small,
     t_stack_func_arg_large,
+    t_vararg_buf_addr,
     t_long_char_str,
     t_for_break,
     t_var_byte_array,

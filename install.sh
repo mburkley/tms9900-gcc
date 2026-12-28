@@ -23,9 +23,10 @@ latest ()
 # Print error text if last command failed
 check_result ()
 {
-  if [ ! $? == 0 ] ; then
+  rc=$?
+  if [ $rc -ne 0 ] ; then
     echo $1
-    exit
+    exit $rc
   fi
 }
 
@@ -143,12 +144,12 @@ if [ ! -d $BINUTILS_VERSION ] ; then
    bunzip2 -c ../$BINUTILS_ARCHIVE > binutils.tar && tar -xf binutils.tar && rm binutils.tar
    check_result "=== Failed to decompress Binutils sources ==="
 fi
-if [ ! -f .binutils_patched ] ; then
+if [ ! -f .binutils_patched_$BINUTILS_VERSION ] ; then
    cd $BINUTILS_VERSION
    patch -p1 < ../../$BINUTILS_PATCH
    check_result "=== Failed to patch Binutils sources ==="
    cd ..
-   touch .binutils_patched
+   touch .binutils_patched_$BINUTILS_VERSION
 fi
 
 echo "=== Decompressing and patching GCC sources ==="
@@ -156,33 +157,33 @@ if [ ! -d $GCC_VERSION ] ; then
    tar -xzf ../$GCC_ARCHIVE -C .
    check_result "=== Failed to decompress GCC sources ==="
 fi
-if [ ! -f .gcc_patched ] ; then
+if [ ! -f .gcc_patched_$GCC_VERSION ] ; then
    cd $GCC_VERSION
    patch -p1 < ../../$GCC_PATCH
    check_result "=== Failed to patch GCC sources ==="
    cd ..
-   touch .gcc_patched
+   touch .gcc_patched_$GCC_VERSION
 fi
 
 echo "=== Getting GCC prerequisites (GMP/MPFR/MPC/ISL) ==="
-if [ ! -f .gcc_prereqs ] ; then
+if [ ! -f .gcc_prereqs_$GCC_VERSION ] ; then
    if [ -f $GCC_VERSION/contrib/download_prerequisites ] ; then
      cd $GCC_VERSION
      ./contrib/download_prerequisites
      check_result "=== Failed to download GCC prerequisites ==="
      cd ..
    fi
-   touch .gcc_prereqs
+   touch .gcc_prereqs_$GCC_VERSION
 fi
 
 echo "=== Building Binutils ==="
-if [ ! -f .binutils_built ] ; then
+if [ ! -f .binutils_built_$BINUTILS_VERSION ] ; then
    cd $BINUTILS_VERSION
    ./configure --target tms9900 --prefix $PREFIX --disable-build-warnings
    check_result "=== Failed to configure Binutils ==="
    # MAKEINFO=true skips building the info docs, which fail with texinfo >= 5
    make -j$JOBS all MAKEINFO=true
-   if [ ! $? == 0 ] ; then
+   if [ $? -ne 0 ] ; then
      # Work around a long-standing binutils build ordering bug: on this
      # first pass, ld's Makefile can generate e<emulation>.c (eg
      # eelf32tms9900.c) via genscripts.sh before the ldscripts/
@@ -200,11 +201,11 @@ if [ ! -f .binutils_built ] ; then
    make install MAKEINFO=true
    check_result "=== Failed to install Binutils ==="
    cd ..
-   touch .binutils_built
+   touch .binutils_built_$BINUTILS_VERSION
 fi
 
 echo "=== Building GCC ==="
-if [ ! -f .gcc_built ] ; then
+if [ ! -f .gcc_built_$GCC_VERSION ] ; then
    cd $GCC_VERSION
    mkdir build
    cd build
@@ -219,11 +220,11 @@ if [ ! -f .gcc_built ] ; then
    #  /bin/bash: line 3: cd: tms9900/libssp: No such file or directory
    # We do not build libssp, so that's OK
    cd ../..
-   touch .gcc_built
+   touch .gcc_built_$GCC_VERSION
 fi
 
 echo "=== Building libgcc.a ==="
-if [ ! -f .libgcc_built ] ; then
+if [ ! -f .libgcc_built_$GCC_VERSION ] ; then
    cd $GCC_VERSION
    mkdir build
    cd build
@@ -232,7 +233,7 @@ if [ ! -f .libgcc_built ] ; then
    make install-target-libgcc MAKEINFO=true
    check_result "=== Failed to build libgcc.a ==="
    cd ../..
-   touch .libgcc_built
+   touch .libgcc_built_$GCC_VERSION
 fi
 
 echo "=== Building elfutils ==="

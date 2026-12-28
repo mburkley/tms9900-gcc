@@ -71,7 +71,6 @@ along with GCC; see the file COPYING3.  If not see
   do						\
     {						\
       builtin_define ("__tms9900__");		\
-      builtin_define_std ("cpu=tms9900");	\
     }						\
   while (0)
 
@@ -998,7 +997,7 @@ typedef struct tms9900_args
 /* Define this macro to be an expression with a nonzero value if jump tables
    (for tablejump insns) should be output in the text section, along with the
    assembler instructions. Otherwise, the readonly data section is used. */
-#define JUMP_TABLES_IN_TEXT_SECTION 1
+#define JUMP_TABLES_IN_TEXT_SECTION 0
 
 
 /* Define the pseudo-ops used to switch to the .ctors and .dtors sections.
