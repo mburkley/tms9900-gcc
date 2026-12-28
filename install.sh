@@ -23,7 +23,7 @@ latest ()
 # Print error text if last command failed
 check_result ()
 {
-  if [ ! $? == 0 ] ; then
+  if [ $? -ne 0 ] ; then
     echo $1
     exit
   fi
@@ -182,7 +182,7 @@ if [ ! -f .binutils_built_$BINUTILS_VERSION ] ; then
    check_result "=== Failed to configure Binutils ==="
    # MAKEINFO=true skips building the info docs, which fail with texinfo >= 5
    make -j$JOBS all MAKEINFO=true
-   if [ ! $? == 0 ] ; then
+   if [ $? -ne 0 ] ; then
      # Work around a long-standing binutils build ordering bug: on this
      # first pass, ld's Makefile can generate e<emulation>.c (eg
      # eelf32tms9900.c) via genscripts.sh before the ldscripts/
